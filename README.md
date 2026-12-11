@@ -426,7 +426,14 @@ cd web && npx tsc -b && npx biome check src
 Bundled data and third-party files:
 
 - `examples/dna/1BNA.pdb`: the Dickerson B-DNA dodecamer from the RCSB Protein Data Bank.
-- `examples/trypsin/`: the trypsin sample system used throughout this README.
+- `examples/trypsin/`: the trypsin–benzamidine sample system used throughout this README, from
+  *Molecular dynamics dataset of Trypsin-Benzamidine* by Nuria Plattner, Ignasi Buch, Toni Giorgino,
+  Gianni De Fabritiis and Frank Noé (Zenodo, 2023), DOI
+  [10.5281/zenodo.8249902](https://doi.org/10.5281/zenodo.8249902), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). If you use the data, cite the dataset and its
+  two papers: Plattner & Noé, *Nat. Commun.* 6, 7653 (2015),
+  [doi:10.1038/ncomms8653](https://doi.org/10.1038/ncomms8653); and Buch, Giorgino & De Fabritiis,
+  *PNAS* 108, 10184–10189 (2011), [doi:10.1073/pnas.1103547108](https://doi.org/10.1073/pnas.1103547108).
 - `server/verdantmol_api/bin/catdcd-4.0b/`: CatDCD binaries from VMD (Theoretical and Computational
   Biophysics Group, UIUC).
 - `web/public/logo.svg`: the VerdantMol logo.
