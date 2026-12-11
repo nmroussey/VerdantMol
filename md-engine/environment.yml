@@ -1,0 +1,51 @@
+name: verdantmol-prep
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  # structure fetch / fixing
+  - requests
+  - pdbfixer
+  - openmm
+  # sequence alignment fallback for findMissingResidues' chimeric-chain
+  # blind spot (see receptor.py's _align_missing_residues)
+  - biopython>=1.88
+  # AMBER-convention cleanup (alt-loc/model selection, residue renumbering,
+  # nonstandard-residue flagging) between pdbfixer and pdb2pqr30 -- mirrors
+  # the pdb4amber step in the legacy MD prep script. There's
+  # no standalone pdb4amber conda package; it only ships inside the full
+  # ambertools distribution (~245MB download), which is the size cost of
+  # this one step.
+  - ambertools
+  # protonation state assignment (PROPKA is pulled in as a pdb2pqr dependency)
+  - pdb2pqr
+  # H-bond network optimization / Asn-Gln-His flips
+  - reduce
+  # cheminformatics + ligand prep
+  # capped <2026: dimorphite-dl (pip, below) pins rdkit<2026; conda-forge's
+  # calendar-versioned rdkit releases would otherwise outrun that bound and
+  # force pip to install a second, conflicting rdkit wheel on top of this one.
+  - rdkit<2026
+  - openbabel
+  - meeko
+  # openff-toolkit-base (not the openff-toolkit meta-package): the full
+  # meta-package pulls in openff-nagl + a CPU pytorch/pytorch-lightning
+  # stack for GNN-based partial charges, which we don't use here -- we only
+  # call Molecule.from_rdkit() as a structural/valence sanity check. That
+  # dependency alone was ~600MB of the image.
+  - openff-toolkit-base
+  # MD Setup (src/md_setup): SystemGenerator for protein + small-molecule
+  # force fields. openmmforcefields is installed --no-deps in practice
+  # (its full deps pull the openff-toolkit meta-package).
+  - openmmforcefields
+  - openff-interchange-base
+  - lxml
+  # macOS only: lets OpenMM's OpenCL platform find Apple's GPU driver
+  # (conda install -c conda-forge ocl_icd_wrapper_apple; not listed here so Linux builds work)
+  # HTTP server that VerdantMol's API calls
+  - fastapi
+  - uvicorn
+  - pip
+  - pip:
+      - dimorphite-dl

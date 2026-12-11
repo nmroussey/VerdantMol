@@ -1,0 +1,8 @@
+name: verdantmol-md
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - openmm>=8.1
+  # On an NVIDIA machine conda-forge picks the CUDA build of openmm
+  # automatically; on a Mac it runs on OpenCL or CPU.

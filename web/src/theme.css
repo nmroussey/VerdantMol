@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/space-grotesk";
+
+/* VerdantMol palette (Nicky's design): near-black page, charcoal panels,
+   light-grey text, forest green as the key colour, cyan and violet as
+   supporting accents. */
+@theme {
+  --color-bg: #101014;
+  --color-surface: #191a1e;
+  --color-surface-2: #212228;
+  --color-panel: #17181c;
+  --color-border: #2c2e35;
+  --color-border-2: #3a3d45;
+  --color-field: #363840;
+
+  --color-text: #dddee4;
+  --color-text-1: #dddee4;
+  --color-text-2: #b4b8c0;
+  --color-text-3: #8a8f99;
+  --color-text-4: #7d828c;
+  --color-text-5: #4a4d56;
+
+  --color-accent: #228b22;
+  --color-leaf: #5cc25c;
+  --color-mint: #173617;
+  --color-mint-text: #7de87d;
+  --color-mint-border: #228b22;
+
+  --color-cyan: #01daf4;
+  --color-violet: #6236f1;
+  --color-sky: #173236;
+  --color-sky-text: #7ddde8;
+  --color-amber: #362b17;
+  --color-amber-text: #e8bd7d;
+  --color-lavender: #1f1736;
+  --color-danger: #361717;
+  --color-danger-text: #e87d7d;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: #228b22;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+  code,
+  kbd,
+  pre {
+    font-family: var(--font-mono);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :is(button, input, select, textarea):focus-visible {
+    outline: 2px solid #5cc25c;
+    outline-offset: 1px;
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3d45 transparent;
+}
+
+::selection {
+  background: rgb(34 139 34 / 0.4);
+}
+
+/* Landing page: module cards slide in one after another. */
+@keyframes vm-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.vm-slide-in {
+  animation: vm-slide-in 0.35s ease-out both;
+}

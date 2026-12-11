@@ -1,0 +1,59 @@
+[project]
+name = "verdantmol-api"
+version = "0.1.0"
+description = "Local analysis API for VerdantMol"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "httpx>=0.27",
+    "mdtraj>=1.10",
+    "numpy>=1.26",
+    "pydantic>=2.7",
+    "rdkit>=2026.9.3",
+    "propka>=3.5.1",
+    "prolif>=2.2.3",
+]
+
+[project.optional-dependencies]
+pka = [
+    "pkasolver",
+]
+pymol = [
+    "pymol-open-source-whl>=3.2.0.3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# FastAPI declares request bodies with Body(...) defaults.
+ignore = ["B008"]
+
+[tool.ruff.format]
+# Carried files (see PROVENANCE.md) are kept as copied.
+exclude = [
+  "verdantmol_api/endpoints/catdcd.py",
+  "verdantmol_api/endpoints/md.py",
+  "verdantmol_api/science/contact_frequency.py",
+  "verdantmol_api/science/ion_rdf.py",
+  "verdantmol_api/science/ramachandran.py",
+]
+
+[tool.uv.workspace]
+members = [
+    ".vendor/pkasolver",
+]
+
+[tool.uv.sources]
+pkasolver = { workspace = true, editable = true }

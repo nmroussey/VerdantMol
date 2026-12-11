@@ -1,0 +1,46 @@
+"""FastAPI application: `uvicorn verdantmol_api.main:app`."""
+
+from fastapi import FastAPI
+
+from verdantmol_api.endpoints import (
+    catdcd,
+    files,
+    how,
+    ion_rdf,
+    md,
+    mdconvert,
+    stability,
+    structure,
+    structure_tools,
+    system,
+    tasks,
+    viewer,
+)
+
+
+def build_app() -> FastAPI:
+    api = FastAPI(title="VerdantMol API", version="0.1.0")
+    for module in (
+        files,
+        how,
+        system,
+        tasks,
+        viewer,
+        structure_tools,
+        stability,
+        structure,
+        ion_rdf,
+        mdconvert,
+        catdcd,
+        md,
+    ):
+        api.include_router(module.router)
+
+    @api.get("/api/health")
+    def health() -> dict:
+        return {"ok": True}
+
+    return api
+
+
+app = build_app()
