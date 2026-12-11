@@ -6,7 +6,7 @@ set a residue's local shape; helix and strand sit in distinct (φ, ψ) regions.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python phipsi.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --resids 57 102 195
+    python phipsi.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --resids 57 102 195
 """
 
 # Packages and functions: mdtraj: compute_phi, compute_psi · numpy: histogram, exp (wrapped-Gaussian

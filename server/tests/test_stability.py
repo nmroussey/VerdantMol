@@ -7,12 +7,12 @@ import pytest
 from verdantmol_api.science import stability
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB, DCD = str(EX / "TRYPSIN.pdb"), str(EX / "SmallTRYPSIN.dcd")
+PDB, DCD = str(EX / "nowat_noCa.pdb"), str(EX / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 
 @pytest.fixture(scope="module")
 def rmsd_result():
-    return stability.rmsd(PDB, DCD, ligand="LIG", symmetry=True)
+    return stability.rmsd(PDB, DCD, ligand="BEN", symmetry=True)
 
 
 def test_backbone_rmsd_matches_baseline(rmsd_result):
@@ -51,7 +51,7 @@ def test_rmsf_in_angstrom_matches_baseline():
 
 
 def test_radius_of_gyration_matches_baseline():
-    r = stability.radius_of_gyration(PDB, DCD, ligand="LIG", stride=5)
+    r = stability.radius_of_gyration(PDB, DCD, ligand="BEN", stride=5)
     assert round(r["macro"]["stats_weighted"]["mean"], 1) == 16.3
     assert round(r["macro"]["stats_unweighted"]["mean"], 1) == 16.4
     assert round(r["ligand"]["stats_weighted"]["mean"], 1) == 2.2
@@ -59,12 +59,12 @@ def test_radius_of_gyration_matches_baseline():
 
 
 def test_com_distance_matches_baseline():
-    r = stability.com_distance(PDB, DCD, ligand="LIG")
+    r = stability.com_distance(PDB, DCD, ligand="BEN")
     s = r["stats"]
     assert round(s["mean"], 2) == 11.13 and round(s["max"], 2) == 11.86 and round(s["min"], 2) == 10.49
 
 
 def test_sasa_residues_match_baseline():
-    r = stability.sasa(PDB, DCD, resids=[57, 195], ligand="LIG")
+    r = stability.sasa(PDB, DCD, resids=[57, 195], ligand="BEN")
     got = {x["label"]: round(x["stats"]["mean"], 1) for x in r["residues"]}
     assert got == {"VAL57": 87.8, "SER195": 52.7}

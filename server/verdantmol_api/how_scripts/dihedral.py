@@ -6,7 +6,7 @@ seen down the 2-3 bond; pick the atoms in bonded order.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python dihedral.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --atoms 4172 4175 4176 4179
+    python dihedral.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --atoms 4172 4175 4176 4179
 """
 
 # Packages and functions: mdtraj: load, compute_dihedrals, Topology.select · numpy: degrees

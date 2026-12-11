@@ -8,8 +8,8 @@ from verdantmol_api.science.contact_frequency import contact_frequency
 from verdantmol_api.science.ramachandran import ramachandran
 
 TRYPSIN = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB = str(TRYPSIN / "TRYPSIN.pdb")
-DCD = str(TRYPSIN / "SmallTRYPSIN.dcd")
+PDB = str(TRYPSIN / "nowat_noCa.pdb")
+DCD = str(TRYPSIN / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 pytestmark = pytest.mark.skipif(not Path(DCD).exists(), reason="trypsin sample missing")
 
@@ -24,7 +24,7 @@ def test_contact_map_macro_macro_is_symmetric_with_full_diagonal():
 
 def test_contact_map_macro_ligand_finds_s1_pocket():
     r = contact_frequency(PDB, DCD, mode="macro_ligand", stride=20)
-    assert r["ligands"] == ["LIG"]
+    assert r["ligands"] == ["BEN"]
     assert len(r["row_labels"]) == 9  # benzamidine heavy atoms
     touching = {t["a"] for t in r["top_contacts"] if t["frequency"] > 0.9}
     assert {"ASP171", "SER172"} <= touching

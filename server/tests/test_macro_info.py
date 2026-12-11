@@ -9,11 +9,11 @@ from verdantmol_api.endpoints.how import SCRIPTS
 from verdantmol_api.science.macro_info import macro_report, protonation
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB, DCD = str(EX / "TRYPSIN.pdb"), str(EX / "SmallTRYPSIN.dcd")
+PDB, DCD = str(EX / "nowat_noCa.pdb"), str(EX / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 
 def test_trypsin_macro_report():
-    r = macro_report(PDB, DCD, "LIG")
+    r = macro_report(PDB, DCD, "BEN")
     assert r["n_chains"] == 2 and r["n_frames"] == 225 and len(r["residues"]) == 224
     # Mass is the true residue-mass sum (23.3 kDa); pI/charge use Stryer pKa values with
     # the 12 disulfide cysteines left out of the titration.
@@ -43,11 +43,11 @@ def test_macro_script_matches_app(tmp_path):
         "--trajectory",
         DCD,
         "--ligand",
-        "LIG",
+        "BEN",
     ]
     subprocess.run([*cmd, "--json", str(out)], check=True)
     got = json.loads(out.read_text())
-    r = macro_report(PDB, DCD, "LIG")
+    r = macro_report(PDB, DCD, "BEN")
     assert {k: got[k] for k in r["summary"] if k != "pka_set"} == {
         k: v for k, v in r["summary"].items() if k != "pka_set"
     }

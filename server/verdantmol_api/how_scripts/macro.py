@@ -6,7 +6,7 @@ structure checks on frame 0 and PROPKA pKa values at the first and last frame.
 
 Requirements:  pip install mdtraj numpy scipy propka
 Example:
-    python macro.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --ligand LIG
+    python macro.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --ligand BEN
 """
 
 # Packages and functions: mdtraj: compute_rg, compute_dssp, compute_phi, compute_neighbors,
@@ -76,7 +76,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="Macromolecule summary, structure checks and pKa values.")
     p.add_argument("--topology", required=True, help="Structure file (PDB).")
     p.add_argument("--trajectory", help="Trajectory (DCD); frame 0 is used for structure checks.")
-    p.add_argument("--ligand", default="", help="Ligand residue name for the binding site (e.g. LIG).")
+    p.add_argument("--ligand", default="", help="Ligand residue name for the binding site (e.g. BEN).")
     p.add_argument("--ph", type=float, default=7.2, help="Reference pH for protonation states.")
     p.add_argument("--no-pka", action="store_true", help="Skip PROPKA (the slowest step).")
     p.add_argument("--json", help="Write all results to this JSON file.")

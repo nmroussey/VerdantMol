@@ -6,7 +6,7 @@ they cluster in rotamers near -60° (g-), 180° (t) and +60° (g+).
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python chi.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --resids 57 102 195 --chi 1 2
+    python chi.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --resids 57 102 195 --chi 1 2
 """
 
 # Packages and functions: mdtraj: compute_chi1 … compute_chi5 · numpy: histogram, exp (wrapped-

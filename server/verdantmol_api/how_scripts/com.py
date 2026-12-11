@@ -6,7 +6,7 @@ Each centre is the plain average of the group's atom positions (geometric centre
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python com.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --a protein --b ligand --ligand LIG
+    python com.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --a protein --b ligand --ligand BEN
 """
 
 # Packages and functions: mdtraj: load, Topology.select · numpy: mean (centre), linalg.norm (distance)

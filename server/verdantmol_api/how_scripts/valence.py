@@ -6,7 +6,7 @@ O 2, H 1). An atom over its limit means extra hydrogens or a wrong bond.
 
 Requirements:  pip install mdtraj rdkit
 Example:
-    python valence.py --topology TRYPSIN.pdb --ligand "resname LIG" --macro "protein or nucleic"
+    python valence.py --topology nowat_noCa.pdb --ligand "resname BEN" --macro "protein or nucleic"
 """
 
 # Packages and functions: mdtraj: load, Trajectory.atom_slice · rdkit: Chem.MolFromPDBBlock

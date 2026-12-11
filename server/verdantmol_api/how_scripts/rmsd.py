@@ -6,7 +6,7 @@ after rotating each frame onto the reference so tumbling is not counted.
 
 Requirements:  pip install mdtraj numpy rdkit
 Example:
-    python rmsd.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --ligand LIG --symmetry
+    python rmsd.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --ligand BEN --symmetry
 """
 
 # Packages and functions: mdtraj: load, Trajectory.superpose (Kabsch fit), Topology.select · numpy:
@@ -45,7 +45,7 @@ def parse_args():
     p.add_argument(
         "--reference-frame", type=int, default=0, help="0-based frame index for --reference frame."
     )
-    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. LIG) for a ligand RMSD.")
+    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. BEN) for a ligand RMSD.")
     p.add_argument("--symmetry", action="store_true", help="Correct the ligand RMSD for symmetric atoms.")
     p.add_argument("--png", help="With --symmetry: save the corrected/uncorrected and mapping chart here.")
     p.add_argument("--csv", help="Write per-frame values to this CSV file.")

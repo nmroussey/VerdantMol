@@ -9,11 +9,11 @@ from verdantmol_api.endpoints.how import SCRIPTS
 from verdantmol_api.science.interactions import interaction_fingerprint
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB, DCD = str(EX / "TRYPSIN.pdb"), str(EX / "SmallTRYPSIN.dcd")
+PDB, DCD = str(EX / "nowat_noCa.pdb"), str(EX / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 
 def test_trypsin_interactions_and_script(tmp_path):
-    r = interaction_fingerprint(PDB, DCD, ligand="LIG", stride=25)
+    r = interaction_fingerprint(PDB, DCD, ligand="BEN", stride=25)
     assert r["n_frames"] == 9 and r["html"] and "<html" in r["html"].lower()
     found = {(x["residue"], x["interaction"]) for x in r["rows"]}
     assert ("ASP171.A", "Cationic") in found or ("ASP171", "Cationic") in found

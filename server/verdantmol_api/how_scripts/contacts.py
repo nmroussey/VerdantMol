@@ -6,7 +6,7 @@ atoms are closer than the cutoff; the map shows the fraction of frames.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python contacts.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --mode macro_ligand --ligand LIG
+    python contacts.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --mode macro_ligand --ligand BEN
 """
 
 # Packages and functions: mdtraj: load, compute_neighborlist · numpy: unique, zeros (frequency

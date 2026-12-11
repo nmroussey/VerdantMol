@@ -6,7 +6,7 @@ Masses give the mass-weighted Rg; all m_i = 1 gives the unweighted one.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python rg.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --ligand LIG
+    python rg.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --ligand BEN
 """
 
 # Packages and functions: mdtraj: load, compute_rg, Trajectory.atom_slice · numpy: mass-weighted
@@ -27,7 +27,7 @@ def parse_args():
     p.add_argument("--topology", required=True, help="Topology file (PDB).")
     p.add_argument("--trajectory", required=True, help="Trajectory file (DCD, XTC, ...).")
     p.add_argument("--stride", type=int, default=1, help="Keep every Nth frame (default 1).")
-    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. LIG); optional.")
+    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. BEN); optional.")
     p.add_argument("--csv", help="Write per-frame values to this CSV file.")
     p.add_argument("--json", help="Write all results to this JSON file.")
     return p.parse_args()

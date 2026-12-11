@@ -6,7 +6,7 @@ touch. Buried surface area BSA = SASA(macro) + SASA(ligand) - SASA(complex).
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python sasa.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --resids 57 102 195 --ligand LIG --bsa
+    python sasa.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --resids 57 102 195 --ligand BEN --bsa
 """
 
 # Packages and functions: mdtraj: load, shrake_rupley (mode='residue'), Trajectory.atom_slice
@@ -27,7 +27,7 @@ def parse_args():
     p.add_argument("--trajectory", required=True, help="Trajectory file (DCD, XTC, ...).")
     p.add_argument("--stride", type=int, default=1, help="Keep every Nth frame (default 1).")
     p.add_argument("--resids", type=int, nargs="*", default=[], help="PDB residue numbers (resSeq).")
-    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. LIG).")
+    p.add_argument("--ligand", default="", help="Ligand residue name (e.g. BEN).")
     p.add_argument("--include-ligand", action="store_true", help="Also report the ligand's SASA.")
     p.add_argument("--bsa", action="store_true", help="Also report the macro–ligand buried surface area.")
     p.add_argument("--csv", help="Write per-frame values to this CSV file.")

@@ -10,8 +10,8 @@ from fastapi.testclient import TestClient
 from verdantmol_api.main import app
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB = str(EXAMPLES / "TRYPSIN.pdb")
-DCD = str(EXAMPLES / "SmallTRYPSIN.dcd")
+PDB = str(EXAMPLES / "nowat_noCa.pdb")
+DCD = str(EXAMPLES / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 api = TestClient(app)
 
@@ -33,7 +33,7 @@ def test_places_include_trypsin_example():
 def test_listing_puts_folders_first_and_shows_sample_files():
     body = api.get("/api/files/list", params={"path": str(EXAMPLES)}).json()
     names = [e["name"] for e in body["entries"]]
-    assert {"TRYPSIN.pdb", "SmallTRYPSIN.dcd", "nowat_noCa.pdb"} <= set(names)
+    assert {"nowat_noCa.pdb", "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd", "nowat_noCa.pdb"} <= set(names)
     kinds = [e["is_dir"] for e in body["entries"]]
     assert kinds == sorted(kinds, reverse=True)
 
@@ -46,7 +46,7 @@ def test_open_trypsin_reports_the_baseline_system():
     info = api.post("/api/system/open", json={"topology": PDB, "trajectory": DCD}).json()
     assert info["n_frames"] == 225
     assert info["protein_residues"] == 223
-    assert info["ligands"] == [{"resname": "LIG", "count": 1}]
+    assert info["ligands"] == [{"resname": "BEN", "count": 1}]
     assert info["ions"][0]["resname"] == "CLA" and info["ions"][0]["count"] == 8
     assert info["water_residues"] == 10632
 
@@ -65,7 +65,7 @@ def test_open_refuses_mismatched_topology():
 
 
 def test_ligand_list_for_picker():
-    assert api.post("/api/simple/contact_ligands", json={"pdb_path": PDB}).json() == {"ligands": ["LIG"]}
+    assert api.post("/api/simple/contact_ligands", json={"pdb_path": PDB}).json() == {"ligands": ["BEN"]}
 
 
 def test_ion_rdf_runs_as_background_task():

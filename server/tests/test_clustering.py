@@ -7,7 +7,7 @@ import mdtraj as md
 from verdantmol_api.science.clustering import rmsd_to_center
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB, DCD = str(EX / "TRYPSIN.pdb"), str(EX / "SmallTRYPSIN.dcd")
+PDB, DCD = str(EX / "nowat_noCa.pdb"), str(EX / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 
 def test_rmsd_to_center_is_fitted_ca_rmsd_to_own_centre():

@@ -6,7 +6,7 @@ energy; their repeating patterns mark helices (H), strands (E) or coil (C).
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python dssp.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --csv dssp.csv
+    python dssp.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --csv dssp.csv
 """
 
 # Packages and functions: mdtraj: load, compute_dssp (simplified=True)

@@ -6,7 +6,7 @@ The atoms do not need to be bonded.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python angle.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --atoms 4172 4175 4176
+    python angle.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --atoms 4172 4175 4176
 """
 
 # Packages and functions: mdtraj: load, compute_angles, Topology.select · numpy: degrees

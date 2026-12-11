@@ -6,7 +6,7 @@ residue's Cα (or P) wiggles around its average position, in Å.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python rmsf.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --csv rmsf.csv
+    python rmsf.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --csv rmsf.csv
 """
 
 # Packages and functions: mdtraj: load, Trajectory.superpose, Topology.select · numpy: mean, sqrt

@@ -6,7 +6,7 @@ Science: PyMOL 'align' pairs residues by sequence, 'super' by structure only, an
 
 Requirements:  pip install mdtraj pymol-open-source-whl
 Example:
-    python align.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --target other.pdb --out aligned.pdb
+    python align.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --target other.pdb --out aligned.pdb
 """
 
 # Packages and functions: mdtraj: load, Trajectory.superpose, save_pdb · pymol: cmd.load, cmd.align,

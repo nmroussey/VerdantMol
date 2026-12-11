@@ -14,7 +14,7 @@ from verdantmol_api.main import build_app
 from verdantmol_api.science import stability
 
 EX = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB, DCD = str(EX / "TRYPSIN.pdb"), str(EX / "SmallTRYPSIN.dcd")
+PDB, DCD = str(EX / "nowat_noCa.pdb"), str(EX / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 
 def run_script(tool: str, tmp_path: Path, *args: str) -> dict:
@@ -47,8 +47,8 @@ def test_script_has_help(tool, tmp_path):
 
 
 def test_rmsd_script_matches_app(tmp_path):
-    got = run_script("rmsd", tmp_path, "--ligand", "LIG", "--symmetry")
-    want = stability.rmsd(PDB, DCD, ligand="LIG", symmetry=True)
+    got = run_script("rmsd", tmp_path, "--ligand", "BEN", "--symmetry")
+    want = stability.rmsd(PDB, DCD, ligand="BEN", symmetry=True)
     assert close(got["rmsd"], want["rmsd"])
     assert close(got["ligand"]["rmsd"], want["ligand"]["rmsd"])
     sym = got["ligand"]["symmetry"]
@@ -65,8 +65,8 @@ def test_rmsf_script_matches_app(tmp_path):
 
 
 def test_rg_script_matches_app(tmp_path):
-    got = run_script("rg", tmp_path, "--ligand", "LIG")
-    want = stability.radius_of_gyration(PDB, DCD, ligand="LIG")
+    got = run_script("rg", tmp_path, "--ligand", "BEN")
+    want = stability.radius_of_gyration(PDB, DCD, ligand="BEN")
     for part in ("macro", "ligand"):
         assert close(got[part]["weighted"], want[part]["weighted"])
         assert close(got[part]["unweighted"], want[part]["unweighted"])
@@ -92,9 +92,9 @@ def test_script_comments_are_short(tool):
 
 def test_sasa_script_matches_app(tmp_path):
     got = run_script(
-        "sasa", tmp_path, "--resids", "57", "195", "--ligand", "LIG", "--include-ligand", "--bsa"
+        "sasa", tmp_path, "--resids", "57", "195", "--ligand", "BEN", "--include-ligand", "--bsa"
     )
-    want = stability.sasa(PDB, DCD, resids=[57, 195], ligand="LIG", include_ligand=True, buried=True)
+    want = stability.sasa(PDB, DCD, resids=[57, 195], ligand="BEN", include_ligand=True, buried=True)
     for g, w in zip(got["residues"], want["residues"], strict=True):
         assert close(g["values"], w["values"], 1e-3)
     assert close(got["ligand"], want["ligand"]["values"], 1e-3)
@@ -102,8 +102,8 @@ def test_sasa_script_matches_app(tmp_path):
 
 
 def test_com_script_matches_app(tmp_path):
-    got = run_script("com", tmp_path, "--ligand", "LIG")
-    want = stability.com_distance(PDB, DCD, ligand="LIG")
+    got = run_script("com", tmp_path, "--ligand", "BEN")
+    want = stability.com_distance(PDB, DCD, ligand="BEN")
     assert close(got["distance"], want["distance"])
 
 
@@ -125,8 +125,8 @@ def test_contacts_script_matches_app(tmp_path):
     got = run_script("contacts", tmp_path)
     want = contact_frequency(PDB, DCD)
     assert np.allclose(got["matrix"], want["matrix"])
-    got = run_script("contacts", tmp_path, "--mode", "macro_ligand", "--ligand", "LIG")
-    want = contact_frequency(PDB, DCD, mode="macro_ligand", ligand="LIG")
+    got = run_script("contacts", tmp_path, "--mode", "macro_ligand", "--ligand", "BEN")
+    want = contact_frequency(PDB, DCD, mode="macro_ligand", ligand="BEN")
     m = np.array(got["matrix"])
     assert np.allclose(m[:, m.max(axis=0) > 0], want["matrix"])
 
@@ -214,7 +214,7 @@ def test_valence_matches_spec_and_script(tmp_path):
 
     from verdantmol_api.science.valence import valence_check
 
-    want = valence_check(PDB, ligand_selection="resname LIG", macro_selection="protein or nucleic")
+    want = valence_check(PDB, ligand_selection="resname BEN", macro_selection="protein or nucleic")
     assert want["ligand"]["n_atoms"] == 18 and want["macro"]["n_atoms"] == 3221
     assert want["ligand"]["problems"] == [] and want["macro"]["problems"] == []
     out = tmp_path / "v.json"

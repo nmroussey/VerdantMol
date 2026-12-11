@@ -6,7 +6,7 @@ structure that survive in each frame: 1 = fully native, 0 = none left.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python native.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --cutoff 8
+    python native.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --cutoff 8
 """
 
 # Packages and functions: mdtraj: load, compute_distances, Topology.select · numpy: triu_indices

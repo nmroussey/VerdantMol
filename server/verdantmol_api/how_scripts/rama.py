@@ -6,7 +6,7 @@ of where real proteins sit; high-density regions are "favoured", the rim "allowe
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python rama.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --csv rama.csv
+    python rama.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --csv rama.csv
 """
 
 # Packages and functions: mdtraj: compute_phi, compute_psi · numpy: meshgrid (allowed-region map)

@@ -7,7 +7,7 @@ which are present. Averaging over frames gives how often each one occurs.
 
 Requirements:  pip install prolif MDAnalysis matplotlib
 Example:
-    python prolif.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --ligand LIG --html map.html
+    python prolif.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --ligand BEN --html map.html
 """
 
 # Packages and functions: MDAnalysis: Universe, AtomGroup.guess_bonds, Universe.load_new,

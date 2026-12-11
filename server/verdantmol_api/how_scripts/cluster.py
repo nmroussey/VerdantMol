@@ -6,7 +6,7 @@ coordinates into the 2 directions of largest motion; clustering happens there.
 
 Requirements:  pip install mdtraj numpy scipy
 Example:
-    python cluster.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --clusters 5 --method kmeans
+    python cluster.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --clusters 5 --method kmeans
 """
 
 # Packages and functions: mdtraj: load, Trajectory.superpose · numpy: linalg.svd (PCA) · scipy:

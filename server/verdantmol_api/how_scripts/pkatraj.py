@@ -7,7 +7,7 @@ how the protein's motion shifts those pKa values.
 
 Requirements:  pip install mdtraj propka numpy matplotlib
 Example:
-    python pkatraj.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --stride 5 --png pka.png
+    python pkatraj.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --stride 5 --png pka.png
 """
 
 # Packages and functions: mdtraj: load, Trajectory.atom_slice, Trajectory.save · propka: run.single

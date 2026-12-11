@@ -8,8 +8,8 @@ import pytest
 from verdantmol_api.science.ion_rdf import find_ions, find_waters, ion_water_rdf
 
 TRYPSIN = Path(__file__).resolve().parents[2] / "examples" / "trypsin"
-PDB = str(TRYPSIN / "TRYPSIN.pdb")
-DCD = str(TRYPSIN / "SmallTRYPSIN.dcd")
+PDB = str(TRYPSIN / "nowat_noCa.pdb")
+DCD = str(TRYPSIN / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
 
 pytestmark = pytest.mark.skipif(not Path(DCD).exists(), reason="trypsin sample missing")
 
@@ -59,7 +59,7 @@ def test_find_ions_merged_ion_residue_and_ligand_chlorine():
     top = _top(
         [
             ("ION", [("NA", "Na"), ("NA", "Na"), ("CL", "Cl")]),
-            ("LIG", [("C1", "C"), ("CL1", "Cl")]),
+            ("BEN", [("C1", "C"), ("CL1", "Cl")]),
             ("ALA", [("N", "N"), ("CA", "C"), ("C", "C"), ("O", "O")]),
         ]
     )
@@ -68,7 +68,7 @@ def test_find_ions_merged_ion_residue_and_ligand_chlorine():
         ("ION", "NA", 2),
         ("ION", "CL", 1),
     }
-    assert [o["resname"] for o in found["others"]] == ["LIG"]
+    assert [o["resname"] for o in found["others"]] == ["BEN"]
 
 
 def test_cla_water_rdf_first_shell():

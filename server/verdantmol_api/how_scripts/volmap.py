@@ -7,7 +7,7 @@ stable binding pose; the map is smoothed with a 1 Å Gaussian and scaled to peak
 
 Requirements:  pip install mdtraj numpy scipy
 Example:
-    python volmap.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --target water --cube water.cube
+    python volmap.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --target water --cube water.cube
 """
 
 # Packages and functions: mdtraj: load, Topology.select, Trajectory.superpose · numpy: floor, unique

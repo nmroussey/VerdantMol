@@ -6,7 +6,7 @@ ion than in bulk water. Its first peak is the first hydration shell.
 
 Requirements:  pip install mdtraj numpy
 Example:
-    python rdf.py --topology TRYPSIN.pdb --trajectory SmallTRYPSIN.dcd --ion CLA
+    python rdf.py --topology nowat_noCa.pdb --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --ion CLA
 """
 
 # Packages and functions: mdtraj: load, compute_distances (minimum image) · numpy: histogram, cumsum

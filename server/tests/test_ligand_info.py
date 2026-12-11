@@ -4,12 +4,12 @@ from pathlib import Path
 
 from verdantmol_api.science.ligand_info import ligand_report
 
-DCD = str(Path(__file__).resolve().parents[2] / "examples" / "trypsin" / "SmallTRYPSIN.dcd")
-PDB = str(Path(__file__).resolve().parents[2] / "examples" / "trypsin" / "TRYPSIN.pdb")
+DCD = str(Path(__file__).resolve().parents[2] / "examples" / "trypsin" / "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd")
+PDB = str(Path(__file__).resolve().parents[2] / "examples" / "trypsin" / "nowat_noCa.pdb")
 
 
 def test_trypsin_ligand_report():
-    r = ligand_report(PDB, "LIG")
+    r = ligand_report(PDB, "BEN")
     assert r["inchikey"] == "PXXJHWLDUBFPOL-UHFFFAOYSA-O" and r["charge_used"] == 1
     p = r["properties"]
     expected = {
@@ -57,7 +57,7 @@ def test_ligand_script_matches_app(tmp_path):
         check=True,
     )
     got = json.loads(out.read_text())
-    want = ligand_report(PDB, "LIG")
+    want = ligand_report(PDB, "BEN")
     assert got["inchikey"] == want["inchikey"] and got["ro5_violations"] == want["ro5_violations"]
     assert all(got["properties"][k] == want["properties"][k] for k in got["properties"])
     assert round(max(got["rmsd"]), 3) == 1.595
@@ -66,7 +66,7 @@ def test_ligand_script_matches_app(tmp_path):
 def test_ligand_rmsd_vs_structure_matches_spec():
     from verdantmol_api.science.ligand_info import ligand_rmsd_vs_structure
 
-    r = ligand_rmsd_vs_structure(PDB, PDB.replace("TRYPSIN.pdb", "SmallTRYPSIN.dcd"), "LIG")
+    r = ligand_rmsd_vs_structure(PDB, PDB.replace("nowat_noCa.pdb", "I9R6-NATHAN_bennop-RND5870_4.filtered.dcd"), "BEN")
     assert len(r["rmsd"]) == 225
     assert [round(r["stats"][k], 3) for k in ("min", "max", "mean")] == [0.301, 1.595, 0.923]
 
@@ -75,8 +75,8 @@ def test_picker_drawing_maps_every_atom_to_topology():
     from verdantmol_api.science.ligand_info import picker_drawing
     from verdantmol_api.science.structure import ligand_atom_list
 
-    d = picker_drawing(PDB, "LIG")
-    every = [a["index"] for a in ligand_atom_list(PDB, "LIG")]
+    d = picker_drawing(PDB, "BEN")
+    every = [a["index"] for a in ligand_atom_list(PDB, "BEN")]
     assert d and "<svg" in d["svg"] and [a["index"] for a in d["atoms"]] == every
     assert len(every) == 18  # 9 heavy atoms and 9 hydrogens, each clickable
     assert "#000000" not in d["svg"]  # no black text on the dark background
@@ -89,5 +89,5 @@ def test_ligand_pka_benzamidine_has_no_site():
     pytest.importorskip("pkasolver")
     from verdantmol_api.science.ligand_info import ligand_pka
 
-    r = ligand_pka(PDB, "LIG")
+    r = ligand_pka(PDB, "BEN")
     assert r["sites"] == [] and "amidine" in r["note"]

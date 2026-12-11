@@ -6,7 +6,7 @@ identifiers, physicochemical properties and drug-likeness rules.
 
 Requirements:  pip install mdtraj rdkit  (and pkasolver for --pka)
 Example:
-    python ligand.py --topology TRYPSIN.pdb --ligand LIG --png ligand.png
+    python ligand.py --topology nowat_noCa.pdb --ligand BEN --png ligand.png
 """
 
 # Packages and functions: rdkit: rdDetermineBonds.DetermineBonds, Crippen.MolLogP/MolMR,
