@@ -1,3 +1,5 @@
+<img src="docs/images/logo-square-500.png" alt="VerdantMol logo" width="80">
+
 # VerdantMol
 
 **Molecules, made workable.** VerdantMol is a local workbench for molecular dynamics (MD). It lets you
