@@ -10,6 +10,8 @@ its numbers were made, so you can read, run and change the method yourself.
 
 ---
 
+![VerdantMol start page: the logo, the tagline "Molecules, made workable." and a green "Select a module" button on a dark background](docs/images/landing.png)
+
 ## Contents
 
 1. [Quick start](#1-quick-start)
