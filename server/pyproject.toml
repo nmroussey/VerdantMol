@@ -1,0 +1,70 @@
+[project]
+name = "verdantmol-api"
+version = "0.1.0"
+description = "Local analysis API for VerdantMol"
+requires-python = ">=3.12,<3.13"
+# Every package is pinned exactly; uv.lock pins the rest (and the hashes).
+# To update, see "Pinned versions" in the README.
+dependencies = [
+    "fastapi==0.166.0",
+    "uvicorn[standard]==0.56.0",
+    "httpx==0.29.0",
+    "mdtraj==1.11.2",
+    "mdanalysis==2.11.0",
+    "numpy==2.5.5",
+    "scipy==1.18.1",
+    "matplotlib==3.11.2",
+    "pillow==13.0.0",
+    "pydantic==2.14.4",
+    "rdkit==2026.9.3",
+    "propka==3.5.1",
+    "prolif==2.2.3",
+]
+
+[project.optional-dependencies]
+# pkasolver is pinned to a git commit in scripts/fetch_pkasolver.sh.
+pka = [
+    "pkasolver",
+]
+pymol = [
+    "pymol-open-source-whl==3.2.0.3",
+]
+# "How can I help?" assistant: runtime for the optional local model (compiled on install).
+assistant = [
+    "llama-cpp-python==0.3.38",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# FastAPI declares request bodies with Body(...) defaults.
+ignore = ["B008"]
+
+[tool.ruff.format]
+# These files keep their original hand formatting.
+exclude = [
+  "verdantmol_api/endpoints/catdcd.py",
+  "verdantmol_api/endpoints/md.py",
+  "verdantmol_api/science/contact_frequency.py",
+  "verdantmol_api/science/ion_rdf.py",
+  "verdantmol_api/science/ramachandran.py",
+]
+
+[tool.uv.workspace]
+members = [
+    ".vendor/pkasolver",
+]
+
+[tool.uv.sources]
+pkasolver = { workspace = true, editable = true }
