@@ -58,11 +58,14 @@ if [ ! -x "$ENGINE_PYTHON" ]; then
   if command -v conda >/dev/null 2>&1; then
     echo "▸ MD engine environment (first run, several minutes)"
     if [ "$(uname -s)-$(uname -m)" = "Darwin-arm64" ]; then
-      # Exact packages and builds from the lock, then the pinned pip packages
-      # (the "==" lines of environment.yml).
+      # Exact packages and builds from the lock, then any pinned pip packages
+      # (the "==" lines of environment.yml; none at present).
       conda create --quiet --yes -p "$ENGINE_ENV" --file "$ROOT/md-engine/conda-osx-arm64.lock"
-      sed -n 's/^ *- \([A-Za-z0-9_.-]*==[^ ]*\) *$/\1/p' "$ROOT/md-engine/environment.yml" |
-        xargs "$ENGINE_ENV/bin/python" -m pip install --quiet --no-deps
+      pip_pins="$(sed -n 's/^ *- \([A-Za-z0-9_.-]*==[^ ]*\) *$/\1/p' "$ROOT/md-engine/environment.yml")"
+      if [ -n "$pip_pins" ]; then
+        # shellcheck disable=SC2086
+        "$ENGINE_ENV/bin/python" -m pip install --quiet --no-deps $pip_pins
+      fi
     else
       # Other platforms solve from the exact versions in environment.yml.
       conda env create --quiet -p "$ENGINE_ENV" -f "$ROOT/md-engine/environment.yml"

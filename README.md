@@ -142,14 +142,11 @@ file: `server/uv.lock` (API, with hashes), `web/package-lock.json` (web app, wit
 | API | `pkasolver` (git commit) | 96db973 | `server/scripts/fetch_pkasolver.sh` |
 | MD engine | `python` | 3.11.18 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `openmm` | 8.6.1 | `md-engine/conda-osx-arm64.lock` |
-| MD engine | `pdbfixer` | 1.12 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `openmmforcefields` | 0.16.0 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `openff-toolkit-base` | 0.18.0 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `ambertools` | 26.0 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `rdkit` | 2025.09.6 | `md-engine/conda-osx-arm64.lock` |
 | MD engine | `numpy` | 1.26.4 | `md-engine/conda-osx-arm64.lock` |
-| MD engine | `pdb2pqr` | 3.8.0 | `md-engine/conda-osx-arm64.lock` |
-| MD engine | `dimorphite-dl` | 2.1.0 | `md-engine/environment.yml` |
 | Web | `node` | 25.4.0 | `web/.nvmrc` |
 | Web | `react` | 19.3.1 | `web/package-lock.json` |
 | Web | `vite` | 8.4.2 | `web/package-lock.json` |

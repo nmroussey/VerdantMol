@@ -1,6 +1,6 @@
 """md_setup/build.py: build an OpenMM simulation folder from a prepared system.
 
-Takes the receptor PDB (protonated, from Macromolecule Preparation) and an
+Takes a prepared receptor PDB (protonated, with hydrogens) and an
 optional ligand SDF, parameterises them with openmmforcefields'
 SystemGenerator, solvates, and writes a self-contained run folder:
 

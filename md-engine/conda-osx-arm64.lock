@@ -124,7 +124,6 @@ https://conda.anaconda.org/conda-forge/noarch/hyperframe-6.1.0-pyhd8ed1ab_0.cond
 https://conda.anaconda.org/conda-forge/noarch/idna-3.21-pyh5ded981_0.conda#c2d55b698425d36ce568b03a8398ced5
 https://conda.anaconda.org/conda-forge/osx-arm64/kiwisolver-1.5.1-py311ha0b743d_5.conda#cbfa73bbc345e3cffba1930eb1de2f0b
 https://conda.anaconda.org/conda-forge/osx-arm64/lcms2-2.20-hce41798_0.conda#574f07d7e1cde285094dbd9ffef67504
-https://conda.anaconda.org/conda-forge/noarch/legacy-cgi-2.6.4-pyhcf101f3_0.conda#b22fe9a3d53bc833659823e48f879db9
 https://conda.anaconda.org/conda-forge/osx-arm64/libcurl-8.23.0-h6651222_0.conda#b955db4c41b9820eba0aa2c9a3c74a37
 https://conda.anaconda.org/conda-forge/osx-arm64/libfreetype-2.15.0-hce30654_0.conda#e73515c6642db641ef0dccb50f4ad23d
 https://conda.anaconda.org/conda-forge/osx-arm64/libgfortran5-16.2.0-hdb7a957_7.conda#c9d80dd8775b8fe76e825d63d8ccaf1b
@@ -133,7 +132,6 @@ https://conda.anaconda.org/conda-forge/osx-arm64/llvmlite-0.50.0-py311h846252b_1
 https://conda.anaconda.org/conda-forge/osx-arm64/markupsafe-3.0.4-py311h6b5b731_5.conda#7b445c5d079523299c97cb78592b588c
 https://conda.anaconda.org/conda-forge/noarch/mda-xdrlib-0.2.0-pyhd8ed1ab_1.conda#1d086e68846dadf85ee208c9459bc8bc
 https://conda.anaconda.org/conda-forge/noarch/mdurl-0.1.2-pyhd8ed1ab_1.conda#592132998493b3ff25fd7479396e8351
-https://conda.anaconda.org/conda-forge/noarch/mmcif_pdbx-2.0.1-pyhd8ed1ab_1.conda#3cca464c9baaa17621e417f66dbba26e
 https://conda.anaconda.org/conda-forge/osx-arm64/mpc-1.4.1-h071a35a_0.conda#f06264c9b5814a261bb3c8903f48cb66
 https://conda.anaconda.org/conda-forge/noarch/mpmath-1.4.1-pyhd8ed1ab_0.conda#2e81b32b805f406d23ba61938a184081
 https://conda.anaconda.org/conda-forge/noarch/munkres-1.1.4-pyhd8ed1ab_1.conda#37293a85a0f4f77bbd9cf7aaefc62609
@@ -144,7 +142,6 @@ https://conda.anaconda.org/conda-forge/osx-arm64/openjpeg-2.5.4-h4d1e80c_2.conda
 https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda#df83250ef4f2a8c4ed3a3fea9f13f96f
 https://conda.anaconda.org/conda-forge/noarch/pathspec-1.1.1-pyhd8ed1ab_0.conda#11adc78451c998c0fd162584abfa3559
 https://conda.anaconda.org/conda-forge/noarch/platformdirs-4.14.10-pyh5ded981_0.conda#b8012307ec769bf10a186700717ffcc7
-https://conda.anaconda.org/conda-forge/noarch/propka-3.5.1-pyhecae5ae_2.conda#ae367f7d07c1d789c2c528ea51a16e6f
 https://conda.anaconda.org/conda-forge/osx-arm64/protobuf-7.35.1-py311h61fe797_7.conda#7d35abfc3cef2a1821bd98780b62009e
 https://conda.anaconda.org/conda-forge/osx-arm64/psutil-7.2.2-py311h440b913_4.conda#1b4f35c6bcb8c52035bd963aabcf26d2
 https://conda.anaconda.org/conda-forge/noarch/pybind11-global-3.1.0-pyh648e204_0.conda#534548c7e6102ae9a408957380937b52
@@ -240,7 +237,6 @@ https://conda.anaconda.org/conda-forge/noarch/httpx2-2.18.1-pyhdcde35f_0.conda#f
 https://conda.anaconda.org/conda-forge/osx-arm64/libblas-3.11.0-12_h51639a9_openblas.conda#590dfe955db6b9a73be378e15ab909dd
 https://conda.anaconda.org/conda-forge/osx-arm64/libharfbuzz-15.0.0-hcda0f7c_0.conda#2bf1803b0f15fa26d9f22ce8364d16df
 https://conda.anaconda.org/conda-forge/osx-arm64/librdkit-2025.09.6-h5803ea0_1.conda#1127439e141ec5194fdd3f80f36cf497
-https://conda.anaconda.org/conda-forge/osx-arm64/openbabel-3.2.1-py311hf108282_1.conda#ce73da97118b1bbb4101aab8bad46634
 https://conda.anaconda.org/conda-forge/noarch/opentelemetry-exporter-http-transport-0.67b1-pyh5ded981_0.conda#55677dec6286a612e64108b29f85a991
 https://conda.anaconda.org/conda-forge/noarch/opentelemetry-semantic-conventions-0.67b1-pyhd8ed1ab_0.conda#6288fdf0fc832a291e0d541b6381bf62
 https://conda.anaconda.org/conda-forge/noarch/pint-0.25.3-pyhc364b38_0.conda#293c4719f6d62778ffecd18e024a8fcd
@@ -284,17 +280,12 @@ https://conda.anaconda.org/conda-forge/osx-arm64/matplotlib-base-3.11.2-py311h57
 https://conda.anaconda.org/conda-forge/noarch/openff-toolkit-base-0.18.0-pyhd8ed1ab_6.conda#dcbe30e80b540b5e974e97fcb81217a5
 https://conda.anaconda.org/conda-forge/osx-arm64/openmm-8.6.1-py311h6caaf3e_1_khronos.conda#05252b81a8239b4622455b65b7b3aee9
 https://conda.anaconda.org/conda-forge/osx-arm64/parmed-4.3.1-py311hc176b2d_2.conda#ed404507aa9eed408997057b3421bef2
-https://conda.anaconda.org/conda-forge/noarch/pdb2pqr-3.8.0-pyhd8ed1ab_0.conda#212b5a07014e4ed364d32d973b43861e
-https://conda.anaconda.org/bioconda/osx-arm64/reduce-4.15-py311h1457a19_4.conda#a3040f5218e78e77c191fdc283b10df2
 https://conda.anaconda.org/conda-forge/osx-arm64/scikit-learn-1.9.1-np2py311ha5c4b14_2.conda#65d537cf8ab544fd760cac34bb2bef07
 https://conda.anaconda.org/conda-forge/noarch/torchmetrics-1.9.0-pyhd8ed1ab_0.conda#307ddb12f595fd5910ebd5b98cb00561
 https://conda.anaconda.org/conda-forge/osx-arm64/ambertools-26.0-cuda_None_nompi_py311h0aabec8_101.conda#11656808b1e5ce7fc5d5e49e970daabb
 https://conda.anaconda.org/conda-forge/noarch/openff-interchange-base-0.5.2-pyhd8ed1ab_1.conda#84571b45748158da14107e54797a1f7c
-https://conda.anaconda.org/conda-forge/noarch/pdbfixer-1.12-pyhd8ed1ab_1.conda#ae0b5e880fd6f5815fe7d2075200c33b
-https://conda.anaconda.org/conda-forge/noarch/prody-2.4.1-pyh5e1b82b_2.conda#31f70e4ae94565fa9d2fde91534ab491
 https://conda.anaconda.org/conda-forge/noarch/pytorch-lightning-2.6.6-pyh5ded981_0.conda#60af2c5d55e1294b90ccb80309425d8e
 https://conda.anaconda.org/conda-forge/osx-arm64/rdkit-2025.09.6-py311h756a433_1.conda#04c6660a60d904ab0286c149f0ca5385
-https://conda.anaconda.org/conda-forge/noarch/meeko-0.8.0-pyhd8ed1ab_0.conda#2508805677048d989ac1bb45b9a990a8
 https://conda.anaconda.org/conda-forge/noarch/openff-nagl-base-0.5.5-pyhc364b38_2.conda#ff685f6e4d7c5c97efa33c05bf51aa9a
 https://conda.anaconda.org/conda-forge/noarch/openff-nagl-0.5.5-pyh3fa9b46_2.conda#74da5b356b36e416913a2df6ba24cabd
 https://conda.anaconda.org/conda-forge/noarch/openff-interchange-0.5.2-pyhd8ed1ab_1.conda#523411c59085097af496b96398fc04b2

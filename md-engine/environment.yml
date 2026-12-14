@@ -1,54 +1,25 @@
-name: verdantmol-prep
+name: verdantmol-md
 # Versions are pinned exactly. conda-osx-arm64.lock pins every package and
 # build for Apple silicon; other platforms solve from these pins.
 channels:
   - conda-forge
-  - bioconda
 dependencies:
   - python=3.11.18
-  # structure fetch / fixing
-  - requests=2.34.2
-  - pdbfixer=1.12
+  # MD Setup (src/md_setup): OpenMM plus openmmforcefields' SystemGenerator
+  # for protein, water and small-molecule force fields.
   - openmm=8.6.1
-  # sequence alignment fallback for findMissingResidues' chimeric-chain
-  # blind spot (see receptor.py's _align_missing_residues)
-  - biopython=1.88
-  # AMBER-convention cleanup (alt-loc/model selection, residue renumbering,
-  # nonstandard-residue flagging) between pdbfixer and pdb2pqr30 -- mirrors
-  # the pdb4amber step in the legacy MD prep script. There's
-  # no standalone pdb4amber conda package; it only ships inside the full
-  # ambertools distribution (~245MB download), which is the size cost of
-  # this one step.
-  - ambertools=26.0
-  # protonation state assignment (PROPKA is pulled in as a pdb2pqr dependency)
-  - pdb2pqr=3.8.0
-  # H-bond network optimization / Asn-Gln-His flips
-  - reduce=4.15
-  # cheminformatics + ligand prep
-  # kept below 2026: dimorphite-dl (pip, below) needs rdkit<2026, and a newer
-  # conda rdkit would make pip install a second, conflicting rdkit wheel.
-  - rdkit=2025.09.6
-  - openbabel=3.2.1
-  - meeko=0.8.0
-  # openff-toolkit-base (not the openff-toolkit meta-package): the full
-  # meta-package pulls in openff-nagl + a CPU pytorch/pytorch-lightning
-  # stack for GNN-based partial charges, which we don't use here -- we only
-  # call Molecule.from_rdkit() as a structural/valence sanity check. That
-  # dependency alone was ~600MB of the image.
-  - openff-toolkit-base=0.18.0
-  # MD Setup (src/md_setup): SystemGenerator for protein + small-molecule
-  # force fields. openmmforcefields is installed --no-deps in practice
-  # (its full deps pull the openff-toolkit meta-package).
   - openmmforcefields=0.16.0
+  - openff-toolkit-base=0.18.0
   - openff-interchange-base=0.5.2
+  # AM1-BCC partial charges for ligands (sqm / antechamber) and GAFF2.
+  - ambertools=26.0
+  # reads ligand SDF files for the OpenFF toolkit
+  - rdkit=2025.09.6
   - lxml=6.2.1
+  - numpy=1.26.4
   # macOS only: lets OpenMM's OpenCL platform find Apple's GPU driver
   # (conda install -c conda-forge ocl_icd_wrapper_apple; not listed here so Linux builds work)
   # HTTP server that VerdantMol's API calls
   - fastapi=0.166.0
   - uvicorn=0.56.0
-  - numpy=1.26.4
   - pip=26.3
-  - pip:
-      - dimorphite-dl==2.1.0
-      - loguru==0.7.3
