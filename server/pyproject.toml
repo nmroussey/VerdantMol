@@ -51,16 +51,6 @@ select = ["E", "F", "W", "I", "B", "UP"]
 # FastAPI declares request bodies with Body(...) defaults.
 ignore = ["B008"]
 
-[tool.ruff.format]
-# These files keep their original hand formatting.
-exclude = [
-  "verdantmol_api/endpoints/catdcd.py",
-  "verdantmol_api/endpoints/md.py",
-  "verdantmol_api/science/contact_frequency.py",
-  "verdantmol_api/science/ion_rdf.py",
-  "verdantmol_api/science/ramachandran.py",
-]
-
 [tool.uv.workspace]
 members = [
     ".vendor/pkasolver",

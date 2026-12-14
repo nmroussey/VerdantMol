@@ -1,4 +1,4 @@
-"""Stability tools against the trypsin baseline (specs/05)."""
+"""Stability tools checked against reference values for the trypsin example."""
 
 from pathlib import Path
 
@@ -38,16 +38,6 @@ def test_symmetry_uses_canonical_ranks_and_matches_old_peak(rmsd_result):
 
     plain, corrected = np.array(lig["rmsd"]), np.array(sym["rmsd_corrected"])
     assert (corrected <= plain + 1e-6).all() and (plain - corrected).max() < 0.5
-
-
-def test_fitted_rmsd_ignores_rigid_motion():
-    import numpy as np
-
-    rng = np.random.default_rng(0)
-    ref = rng.normal(size=(6, 3))
-    c, s_ = np.cos(0.7), np.sin(0.7)
-    moved = ref @ np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]]) + 3.0
-    assert stability._fitted_rmsd(moved[None], ref)[0] < 1e-9
 
 
 def test_rmsf_in_angstrom_matches_baseline():

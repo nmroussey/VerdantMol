@@ -1,4 +1,4 @@
-"""Macromolecule page numbers against the trypsin baseline (specs/03)."""
+"""Macromolecule page numbers checked against reference values for the trypsin example."""
 
 import json
 import subprocess

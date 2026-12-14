@@ -54,7 +54,7 @@ const PAGE: Record<string, string> = {
 
 const gb = (bytes: number) => `${(bytes / 1e9).toFixed(2)} GB`
 
-export function factsFrom(info: LoadedSystem | null, session: Session): AssistantFacts | null {
+function factsFrom(info: LoadedSystem | null, session: Session): AssistantFacts | null {
   if (!info) return null
   const s = info.summary
   return {

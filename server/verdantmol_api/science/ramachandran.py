@@ -1,4 +1,4 @@
-"""science/ramachandran.py: whole-protein Ramachandran data.
+"""Whole-protein Ramachandran data.
 
 Backbone phi/psi for every selected residue in every chosen frame, with
 each residue's class (general, glycine, proline, pre-proline) and
@@ -58,6 +58,7 @@ ALLOWED = 0.02
 
 
 def _wrap(d: np.ndarray) -> np.ndarray:
+    """Wrap angles in degrees into [-180, 180)."""
     return (d + 180.0) % 360.0 - 180.0
 
 
@@ -86,6 +87,11 @@ _LEVELS = {c: _levels(c) for c in CLASSES}
 
 
 def _classify(phi: np.ndarray, psi: np.ndarray, cls: str) -> np.ndarray:
+    """Region per point: 2 favoured, 1 allowed, 0 outlier.
+
+    The reference density for the residue class is scaled to its peak and
+    compared with the FAVOURED and ALLOWED levels.
+    """
     _, peak = _LEVELS[cls]
     f = _field(cls, phi, psi) / peak
     return np.where(f >= FAVOURED, 2, np.where(f >= ALLOWED, 1, 0))
@@ -208,9 +214,7 @@ def ramachandran(
         "phi": phi_m.tolist(),
         "psi": psi_m.tolist(),
         "grid_deg": GRID_DEG,
-        "backgrounds": {
-            c: ["".join(map(str, row.tolist())) for row in _LEVELS[c][0]] for c in CLASSES
-        },
+        "backgrounds": {c: ["".join(map(str, row.tolist())) for row in _LEVELS[c][0]] for c in CLASSES},
         "summary": summary,
         "n_frames": len(frame_numbers),
     }

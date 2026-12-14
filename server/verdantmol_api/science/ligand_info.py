@@ -44,6 +44,7 @@ def ligand_mol(pdb_path: str, resname: str, charge: int | None = None) -> tuple[
 
 
 def svg(mol: Chem.Mol | None, size: int = 320) -> str | None:
+    """2D drawing of a molecule as SVG text in the dark theme, or None for no molecule."""
     if mol is None or mol.GetNumAtoms() == 0:
         return None
     drawer = rdMolDraw2D.MolDraw2DSVG(size, size)
@@ -86,12 +87,19 @@ def esol_logs(mol: Chem.Mol) -> float:
 
 
 def _catalog_hits(mol: Chem.Mol, which) -> list[str]:
+    """Descriptions of the RDKit filter-catalog alerts (e.g. PAINS) the molecule matches."""
     params = FilterCatalogParams()
     params.AddCatalog(which)
     return [e.GetDescription() for e in FilterCatalog(params).GetMatches(mol)]
 
 
 def ligand_report(pdb_path: str, resname: str, charge: int | None = None) -> dict:
+    """Ligand page report: identifiers, drawings, properties and rule checks.
+
+    The ligand is read from the PDB with the given (or guessed) charge.
+    Descriptors are computed on a clean 2D copy rebuilt from SMILES. The
+    report also covers Lipinski's rule of five and PAINS and Brenk alerts.
+    """
     mol3d, q = ligand_mol(pdb_path, resname, charge)
     Chem.SanitizeMol(mol3d)
     # A clean 2D copy (via SMILES) for descriptors and drawings.
@@ -266,6 +274,7 @@ def ligand_pka(pdb_path: str, resname: str, charge: int | None = None) -> dict:
 
 
 def svg_highlight(mol: Chem.Mol, atoms: list[int], size: int = 320) -> str:
+    """2D drawing with the given atoms highlighted and labelled 'site 1', 'site 2', ..."""
     drawer = rdMolDraw2D.MolDraw2DSVG(size, size)
     opts = drawer.drawOptions()
     dark_theme(opts)

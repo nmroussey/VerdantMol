@@ -58,6 +58,7 @@ def net_charge(seq: str, ph: float) -> float:
 
 
 def _kind(res) -> str:
+    """Residue category for the composition table: protein, nucleic, ion or ligand."""
     if res.is_protein:
         return "protein"
     if res.is_nucleic:
@@ -74,6 +75,14 @@ def _phi_outliers(frame: md.Trajectory) -> float:
 
 
 def macro_report(pdb_path: str, dcd_path: str | None, ligand: str = "") -> dict:
+    """Macromolecule page report, mostly from the first frame.
+
+    Covers composition, sequence, average mass, isoelectric point, net
+    charge at pH 7.4, GRAVY hydrophobicity, mean radius of gyration over
+    the frames, Ramachandran outliers, modified residues, disulfide bonds
+    and secondary structure. When a ligand name is given, the residues
+    within 4.5 Å of it are listed too.
+    """
     ref = md.load(pdb_path)
     top = ref.topology
     traj = md.load(dcd_path, top=ref) if dcd_path else ref
@@ -170,6 +179,11 @@ def macro_report(pdb_path: str, dcd_path: str | None, ligand: str = "") -> dict:
 
 
 def _propka(frame: md.Trajectory) -> dict[tuple[str, int], float]:
+    """pKa of each titratable residue in one frame, from PROPKA.
+
+    Keys are (residue type, residue number). Only the protein is passed to
+    PROPKA, and propka is imported here so the server starts without it.
+    """
     import propka.run
 
     fd, path = tempfile.mkstemp(suffix=".pdb")
@@ -188,12 +202,17 @@ def _propka(frame: md.Trajectory) -> dict[tuple[str, int], float]:
 
 
 def _state(res: str, pka: float, ph: float) -> str:
+    """Charge state of an acid or base at this pH from its pKa."""
     if res in ACIDS:
         return "Negative" if pka < ph else "Neutral"
     return "Positive" if pka > ph else "Neutral"
 
 
 def protonation(pdb_path: str, dcd_path: str | None, ph: float = 7.2) -> dict:
+    """Predicted pKa and charge state per titratable residue, first frame against last.
+
+    Without a trajectory the PDB is used for both, so nothing changes.
+    """
     ref = md.load(pdb_path)
     traj = md.load(dcd_path, top=ref) if dcd_path else ref
     first, last = _propka(traj[0]), _propka(traj[-1])

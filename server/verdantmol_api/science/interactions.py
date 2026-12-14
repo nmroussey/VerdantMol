@@ -12,6 +12,8 @@ import os
 import tempfile
 import warnings
 
+import numpy as np
+
 STANDARD_PROTEIN = "protein"
 PROLIF_VERSION = "2.2.3"  # pinned in pyproject.toml; keep the docs link in step
 # How ProLIF defines each interaction (distance and angle cutoffs), for the pinned version.
@@ -21,6 +23,12 @@ JOBS = ("map", "plot", "both")
 
 
 def _universe(pdb_path: str, dcd_path: str | None, ligand: str):
+    """MDAnalysis universe of the run, ready for ProLIF.
+
+    Elements and bonds are guessed from the PDB. With a trajectory, each frame
+    is made whole, the protein centred and the ligand moved next to it.
+    Raises ValueError when the ligand is not in the system.
+    """
     import MDAnalysis as mda
     from MDAnalysis import transformations as trans
 
@@ -61,7 +69,15 @@ def interaction_fingerprint(
     map_png: bool = False,
 ) -> dict:
     """``job`` picks the outputs: "map" (HTML network), "plot" (barcode PNG) or
-    "both". ``map_png`` also draws the network as a static PNG (for PDFs)."""
+    "both". ``map_png`` also draws the network as a static PNG (for PDFs).
+
+    Frames ``first:last:stride`` are fingerprinted (0-based, ``last``
+    exclusive). An interaction is listed when it is present in at least
+    ``threshold`` of those frames. Returns the frequency rows and the
+    requested outputs (HTML and PNGs as text, PNGs base64-encoded).
+
+    ProLIF, MDAnalysis and matplotlib are imported here so the server
+    starts without loading them."""
     import prolif as plf
     from prolif.plotting.network import LigNetwork
 
@@ -70,9 +86,12 @@ def interaction_fingerprint(
     lig = u.select_atoms(f"resname {ligand}")
     prot = u.select_atoms(STANDARD_PROTEIN)
     frames = u.trajectory[first : last if last is not None else None : max(1, stride)]
+
     fp = plf.Fingerprint()
     fp.run(frames, lig, prot, progress=False, n_jobs=1)
     df = fp.to_dataframe()
+    # The fingerprint has one boolean column per (ligand, residue, interaction): its mean is the
+    # fraction of frames.
     freq = df.mean()
     rows = [
         {"residue": str(res), "interaction": kind, "frequency": round(float(v), 3)}
@@ -88,6 +107,7 @@ def interaction_fingerprint(
         "map_png": None,
         "map_edges": [],
     }
+
     if job not in JOBS:
         raise ValueError(f"job must be one of {', '.join(JOBS)}.")
     out["prolif_version"] = plf.__version__
@@ -116,6 +136,7 @@ def interaction_fingerprint(
                 out["html"] = fh.read()
         finally:
             os.unlink(path)
+
     if job in ("plot", "both"):
         import matplotlib
 
@@ -139,7 +160,6 @@ def network_png(net, dpi: int = 150) -> bytes:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    import numpy as np
     from matplotlib.lines import Line2D
 
     mol, xy = net.mol, np.array(net.xyz[:, :2], dtype=float)
@@ -147,6 +167,8 @@ def network_png(net, dpi: int = 150) -> bytes:
     scale = float(net._multiplier) if hasattr(net, "_multiplier") else 35.0
     colors = net.COLORS
     df = net.df
+    # Hide hydrogens unless they take part in an interaction; their count is added to the heavy
+    # atom's label.
     interacting = {a for atoms in df.index.get_level_values("atoms") for a in atoms}
     hidden = {a.GetIdx() for a in mol.GetAtoms() if a.GetSymbol() == "H" and a.GetIdx() not in interacting}
     shown = [i for i in range(mol.GetNumAtoms()) if i not in hidden]
@@ -177,11 +199,13 @@ def network_png(net, dpi: int = 150) -> bytes:
     ring = radius + 2.6 * scale
     pos = {r: centre + ring * np.array([np.cos(t), np.sin(t)]) for r, t in zip(order, theta, strict=True)}
 
+    # Draw back to front: interaction lines, ligand bonds, atom labels, percentages, residue boxes.
     fig, ax = plt.subplots(figsize=(8, 8), dpi=dpi)
     for e_res, kind, origin, w in edges:
         end = pos[e_res]
         col = colors["interactions"].get(kind, "#dbdbdb")
         ax.plot(*zip(origin, end, strict=True), ls=(0, (4, 3)), color=col, lw=0.8 + 4 * w, zorder=1)
+
     # Ligand bonds: double bonds as two lines, aromatic ones with a dashed partner.
     for b in mol.GetBonds():
         i, j = b.GetBeginAtomIdx(), b.GetEndAtomIdx()
@@ -208,6 +232,8 @@ def network_png(net, dpi: int = 150) -> bytes:
             ls=(0, (3, 2)) if dashed else "-",
             zorder=2,
         )
+
+    # Carbons are dots; other atoms get a label with their hydrogens and charge, as in the HTML map.
     for i in shown:
         atom = mol.GetAtomWithIdx(i)
         sym = atom.GetSymbol()
@@ -228,6 +254,7 @@ def network_png(net, dpi: int = 150) -> bytes:
             color=colors["atoms"].get(sym, "grey"),
             bbox={"boxstyle": "round,pad=0.15", "fc": "white", "ec": "none"},
         )
+
     for e_res, _kind, origin, w in edges:
         mid = (origin + pos[e_res]) / 2
         ax.text(
@@ -240,6 +267,7 @@ def network_png(net, dpi: int = 150) -> bytes:
             color="#333333",
             bbox={"boxstyle": "round,pad=0.1", "fc": "white", "ec": "none", "alpha": 0.8},
         )
+
     for res in residues:
         kind = net.RESIDUE_TYPES.get(res[:3])
         ax.text(
@@ -252,6 +280,7 @@ def network_png(net, dpi: int = 150) -> bytes:
             color="white" if kind == "Water" else "black",
             bbox={"boxstyle": "round,pad=0.35", "fc": colors["residues"].get(kind, "#dbdbdb"), "ec": "none"},
         )
+
     kinds = sorted({e[1] for e in edges})
     if kinds:
         ax.legend(
@@ -263,6 +292,8 @@ def network_png(net, dpi: int = 150) -> bytes:
             frameon=False,
             title="Interaction",
         )
+
+    # Frame everything with some padding and keep x and y on the same scale.
     pad = 1.2 * scale
     allxy = np.vstack([xy[shown], *pos.values()]) if pos else xy[shown]
     ax.set_xlim(allxy[:, 0].min() - pad, allxy[:, 0].max() + pad)
@@ -278,8 +309,8 @@ def network_png(net, dpi: int = 150) -> bytes:
 def _spread_angles(angles: list[float], gap: float):
     """Move sorted angles (radians) as little as possible so neighbours are at least
     ``gap`` apart around the circle (least-squares, solved block by block)."""
-    import numpy as np
-
+    # Pool-adjacent-violators: merge neighbouring blocks until every block's best start keeps the
+    # gap to the next.
     a = np.sort(np.asarray(angles, dtype=float) % (2 * np.pi))
     n = len(a)
     if n < 2:
@@ -300,6 +331,7 @@ def _spread_angles(angles: list[float], gap: float):
             if s_prev + len(prev) * gap <= s_cur + 1e-9:
                 break
             blocks[-2:] = [prev + cur]
+
     for blk in blocks:
         s0 = np.mean([x[k] - (k - blk[0]) * gap for k in blk])
         for k in blk:

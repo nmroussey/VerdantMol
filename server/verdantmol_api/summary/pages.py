@@ -40,6 +40,8 @@ def app_version() -> str:
 
 
 class PageSummaryRequest(BaseModel):
+    """Request for a one-page PDF of the Macromolecule or Ligand page."""
+
     page: Literal["macro", "ligand"]
     pdb_path: str
     dcd_path: str | None = None
@@ -122,12 +124,14 @@ Section = tuple[str, str, Callable[[], Output]]  # label, settings text, builder
 
 
 def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
+    """Sections of the Macromolecule page PDF, plus the report they are drawn from."""
     from verdantmol_api.science.macro_info import macro_report, protonation
 
     r = macro_report(req.pdb_path, req.dcd_path, req.ligand)
     s = r["summary"]
 
     def overview() -> Output:
+        """Kind, chains, frames and the headline numbers (mass, pI, charge, GRAVY, Rg)."""
         out = Output()
         out.notes.append(
             f"{r['kind']} · {r['n_chains']} chain{'s' if r['n_chains'] != 1 else ''} · {r['n_frames']} frames"
@@ -157,6 +161,7 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def residues() -> Output:
+        """Table of every non-solvent residue, with counts per type."""
         out = Output()
         header = ["Index", "Resid", "Residue", "Code", "Chain", "Type"]
         rows = [[x["index"], x["resid"], x["name"], x["code"], x["chain"], x["type"]] for x in r["residues"]]
@@ -168,6 +173,7 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def secondary() -> Output:
+        """Sequence coloured by secondary structure in frame 0."""
         out = Output()
         ss = r["secondary"]
         if not ss:
@@ -182,6 +188,7 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def bonds_and_site() -> Output:
+        """Disulfide bonds, modified residues and the ligand's binding site."""
         out = Output()
         out.notes.append(f"{len(r['disulfides'])} disulfide bond{'s' if len(r['disulfides']) != 1 else ''}")
         out.charts += table_charts(
@@ -207,6 +214,7 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def pka() -> Output:
+        """PROPKA table: pKa and charge state per residue, first frame against last."""
         p = protonation(req.pdb_path, req.dcd_path, req.ph)
         out = Output()
         changed = sum(x["changes"] for x in p["rows"])
@@ -243,6 +251,7 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
 
 
 def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
+    """Sections of the Ligand page PDF, plus the report they are drawn from."""
     from rdkit import Chem
     from rdkit.Chem.Scaffolds import MurckoScaffold
 
@@ -258,6 +267,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
     mol = Chem.MolFromSmiles(r["smiles"])
 
     def structure() -> Output:
+        """SMILES, InChIKey, the charge used and a 2D drawing."""
         out = Output()
         out.notes += [
             f"SMILES: {r['smiles']}",
@@ -270,6 +280,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def scaffold() -> Output:
+        """Generic framework and Bemis-Murcko scaffold drawings (ring systems only)."""
         out = Output()
         sc = murcko_scaffold(mol)
         if not sc.GetNumAtoms():
@@ -284,6 +295,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def properties() -> Output:
+        """Physicochemical property table."""
         out = Output()
         rows = [[k, v] for k, v in r["properties"].items()]
         out.charts += table_charts("properties", "Physicochemical properties", ["Property", "Value"], rows)
@@ -291,6 +303,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def druglike() -> Output:
+        """Rule-of-five table and structural alert lists."""
         out = Output()
         out.notes.append(
             f"Lipinski Rule of 5: {r['ro5_violations']} violation{'s' if r['ro5_violations'] != 1 else ''}. "
@@ -314,6 +327,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def pka() -> Output:
+        """Microstate pKa table from pkasolver, with the sites marked on a drawing."""
         p = ligand_pka(req.pdb_path, lig, req.charge)
         out = Output()
         if p["note"]:
@@ -335,6 +349,7 @@ def _ligand_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
         return out
 
     def rmsd() -> Output:
+        """Ligand RMSD over frames against the loaded PDB."""
         res = ligand_rmsd_vs_structure(req.pdb_path, req.dcd_path or "", lig, req.stride)
         st = res["stats"]
         out = Output()

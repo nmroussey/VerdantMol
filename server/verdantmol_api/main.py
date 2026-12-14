@@ -21,6 +21,7 @@ from verdantmol_api.endpoints import (
 
 
 def build_app() -> FastAPI:
+    """Create the app and mount every endpoint router."""
     api = FastAPI(title="VerdantMol API", version="0.1.0")
     for module in (
         assistant,
@@ -42,6 +43,7 @@ def build_app() -> FastAPI:
 
     @api.get("/api/health")
     def health() -> dict:
+        """Liveness check: answers while the server is up."""
         return {"ok": True}
 
     return api

@@ -1,4 +1,4 @@
-"""science/contact_frequency.py: residue contact frequency maps.
+"""Residue contact frequency maps.
 
 The contact frequency of a pair is the fraction of trajectory frames in
 which the pair is in contact, i.e. has at least one atom pair closer
@@ -69,6 +69,7 @@ def _wrap_into_box(traj: md.Trajectory) -> None:
 
 
 def _heavy(res: md.core.topology.Residue) -> list[int]:
+    """Indices of a residue's heavy (non-hydrogen) atoms."""
     return [a.index for a in res.atoms if a.element is not None and a.element.symbol != "H"]
 
 
@@ -127,6 +128,7 @@ def contact_frequency(
         if not allowed:
             raise ValueError("The macromolecule selection matched no atoms.")
 
+    # Atoms that stand for each macromolecule residue: all heavy atoms, or one atom per residue.
     macro_res = [r for r in top.residues if is_macro(r)]
     pick = _representative if scheme == "representative" and mode == "macro_macro" else _heavy
     macro_atoms: list[list[int]] = []
@@ -138,6 +140,7 @@ def contact_frequency(
             macro_atoms.append(idx)
     if not kept_res:
         raise ValueError("No protein or nucleic acid residues found.")
+
     multi_chain = len({r.chain.index for r in kept_res}) > 1
 
     lig_atoms: list[int] = []
@@ -167,9 +170,11 @@ def contact_frequency(
     else:
         traj = md.load(pdb_path, atom_indices=wanted)
     _wrap_into_box(traj)
+    # The loaded trajectory holds only `wanted`, so atom indices are renumbered.
     remap = {int(old): new for new, old in enumerate(wanted)}
 
     n_atoms = len(wanted)
+    # Lookup tables from a loaded atom to its residue row or ligand atom row (-1 for neither).
     atom_to_res = np.full(n_atoms, -1, dtype=int)
     for ri, idx in enumerate(macro_atoms):
         for i in idx:
@@ -186,6 +191,8 @@ def contact_frequency(
 
     cutoff_nm = cutoff_ang / 10.0
     for f in range(traj.n_frames):
+        # Every atom pair within the cutoff in this frame, turned into residue pairs; np.unique
+        # counts a pair once per frame however many atoms touch.
         neigh = md.compute_neighborlist(traj, cutoff_nm, frame=f)
         src = np.repeat(np.arange(n_atoms), [len(n) for n in neigh])
         dst = np.concatenate(neigh) if len(src) else np.array([], dtype=int)
@@ -204,6 +211,8 @@ def contact_frequency(
 
     freq = counts / max(1, traj.n_frames)
     if mode == "macro_macro":
+        # The neighbour list reports a pair from one side only: mirror it, and a residue is always
+        # in contact with itself.
         freq = np.maximum(freq, freq.T)
         np.fill_diagonal(freq, 1.0)
 
@@ -232,9 +241,10 @@ def contact_frequency(
             [kept_res[i].chain.index == kept_res[j].chain.index for i, j in zip(*iu, strict=True)]
         )
         seps = np.abs(
-            np.array([kept_res[i].index for i in iu[0]])
-            - np.array([kept_res[j].index for j in iu[1]])
+            np.array([kept_res[i].index for i in iu[0]]) - np.array([kept_res[j].index for j in iu[1]])
         )
+        # Neighbours along the chain are always in contact; min_seq_sep hides them from the top list
+        # (adjacent residues are always hidden).
         keep = (vals > 0) & ~(same_chain & (seps < max(min_seq_sep, 1)))
         cand = np.where(keep)[0]
         order = cand[np.argsort(-vals[cand], kind="stable")][:top_n]

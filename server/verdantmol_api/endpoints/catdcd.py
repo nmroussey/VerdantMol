@@ -1,4 +1,4 @@
-"""endpoints/catdcd.py: CatDCD-style DCD joining, slicing and stripping.
+"""CatDCD-style DCD joining, slicing and stripping.
 
 A built-in equivalent of VMD's catdcd utility (which has no conda or
 PyPI distribution): concatenate several DCD files into one, keep a
@@ -21,7 +21,7 @@ from fastapi import APIRouter, HTTPException
 from mdtraj.formats import DCDTrajectoryFile
 from pydantic import BaseModel
 
-from verdantmol_api.config import OUTPUT_ROOT as OUTPUTS_DIR
+from verdantmol_api.config import OUTPUT_ROOT
 
 router = APIRouter(prefix="/api")
 
@@ -50,6 +50,10 @@ class CatDcdRequest(BaseModel):
         atom_indices: 0-based atom indices to keep (used when no
             selection is given). Empty keeps every atom.
         output_name: Output file name (".dcd" added if missing).
+        platform: OS id of the bundled binary to run; None for this machine.
+        engine: "binary" (VMD catdcd) or "builtin" (DCD only, in Python).
+        input_type: Input format flag passed to catdcd (e.g. "dcd", "xtc").
+        output_type: Output format passed to catdcd as -otype.
     """
 
     inputs: list[str]
@@ -117,6 +121,7 @@ def _classify(path: Path) -> list[str]:
         head = path.read_bytes()[:4096]
     except OSError:
         return []
+    # Mach-O CPU type codes; the first four bytes are the Mach-O magic number.
     mac = {0x01000007: "macos-x86_64", 0x0100000C: "macos-arm64", 7: "macos-i386", 18: "macos-ppc"}
     if head[:4] in (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe") and len(head) >= 8:
         cpu = int.from_bytes(head[4:8], "little")
@@ -181,6 +186,7 @@ def _runs_here(binary: Path) -> tuple[bool, str]:
             _RUN_CACHE[key] = (True, "")
         except OSError as e:
             _RUN_CACHE[key] = (False, e.strerror or str(e))
+        # A binary that started but did not exit in time still runs here.
         except subprocess.TimeoutExpired:
             _RUN_CACHE[key] = (True, "")
     return _RUN_CACHE[key]
@@ -221,6 +227,7 @@ def _dcd_shape(path: Path) -> tuple[int, int]:
     """
     with DCDTrajectoryFile(str(path), "r") as f:
         n_frames = len(f)
+        # Read one frame only: the atom count is not in the length.
         xyz, _, _ = f.read(n_frames=1)
         n_atoms = xyz.shape[1] if xyz.size else 0
     return n_frames, n_atoms
@@ -323,8 +330,9 @@ def _binary_run(req: CatDcdRequest) -> dict:
     ext = "." + req.output_type
     if not name.lower().endswith(ext):
         name += ext
-    out_path = OUTPUTS_DIR / Path(name).name
+    out_path = OUTPUT_ROOT / Path(name).name
 
+    # Build the catdcd command line; flags mirror catdcd's own (-i, -first, -last, -stride).
     cmd = [str(binary), "-o", str(out_path)]
     if req.output_type != "dcd":
         cmd += ["-otype", req.output_type]
@@ -332,6 +340,7 @@ def _binary_run(req: CatDcdRequest) -> dict:
         atoms = _atom_subset(req)
         if atoms is not None:
             index_file = Path(tmp) / "index.txt"
+            # catdcd -i reads 0-based atom indices from a whitespace-separated file.
             index_file.write_text(" ".join(str(int(i)) for i in atoms) + "\n")
             cmd += ["-i", str(index_file)]
         if req.first:
@@ -415,9 +424,7 @@ def _builtin_run(req: CatDcdRequest) -> dict:
             raise HTTPException(400, "An atom selection needs a topology PDB.")
         top = md.load_topology(req.pdb_path)
         if top.n_atoms != n_atoms_in:
-            raise HTTPException(
-                400, f"Topology has {top.n_atoms} atoms but the DCDs have {n_atoms_in}."
-            )
+            raise HTTPException(400, f"Topology has {top.n_atoms} atoms but the DCDs have {n_atoms_in}.")
         try:
             atoms = top.select(req.atom_selection.strip())
         except Exception as e:
@@ -432,10 +439,12 @@ def _builtin_run(req: CatDcdRequest) -> dict:
     name = req.output_name.strip() or f"{paths[0].stem}_catdcd"
     if not name.lower().endswith(".dcd"):
         name += ".dcd"
-    out_path = OUTPUTS_DIR / Path(name).name
+    out_path = OUTPUT_ROOT / Path(name).name
 
     written = 0
     global_idx = 0  # 1-based index of the next frame over all inputs
+    # Stream one frame at a time so inputs larger than memory work; frames are counted over all
+    # inputs together.
     with DCDTrajectoryFile(str(out_path), "w", force_overwrite=True) as out:
         for p in paths:
             with DCDTrajectoryFile(str(p), "r") as f:
@@ -452,6 +461,7 @@ def _builtin_run(req: CatDcdRequest) -> dict:
                         continue
                     if atoms is not None:
                         xyz = xyz[:, atoms, :]
+                    # Keep the unit cell only when the input has one (zero lengths mean no box).
                     has_box = lengths is not None and np.all(lengths > 0)
                     out.write(
                         xyz,

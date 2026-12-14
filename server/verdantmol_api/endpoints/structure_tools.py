@@ -4,12 +4,11 @@ The science lives in verdantmol_api.science; these handlers only turn a
 JSON body into a call and a ValueError into a 400.
 """
 
-from collections.abc import Callable
-
 import mdtraj as md
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel
 
+from verdantmol_api.endpoints.stability import guarded
 from verdantmol_api.science.contact_frequency import contact_frequency, ligand_names
 from verdantmol_api.science.ramachandran import ramachandran
 
@@ -17,10 +16,14 @@ router = APIRouter(prefix="/api/analysis", tags=["structure"])
 
 
 class TopologyOnly(BaseModel):
+    """Request carrying only a topology path."""
+
     pdb_path: str
 
 
 class RamaBody(BaseModel):
+    """Ramachandran options: residue selection, frame range and stride."""
+
     pdb_path: str
     dcd_path: str | None = None
     selection: str = "protein"
@@ -30,6 +33,8 @@ class RamaBody(BaseModel):
 
 
 class ContactBody(BaseModel):
+    """Contact map options: which pairs, distance scheme, cutoff and filters."""
+
     pdb_path: str
     dcd_path: str | None = None
     mode: str = "macro_macro"
@@ -41,18 +46,10 @@ class ContactBody(BaseModel):
     min_seq_sep: int = 0
 
 
-def _guarded(compute: Callable[[], dict]) -> dict:
-    try:
-        return compute()
-    except ValueError as e:
-        raise HTTPException(400, str(e)) from e
-    except OSError as e:
-        raise HTTPException(400, f"Could not read the input files: {e}") from e
-
-
 @router.post("/ramachandran")
 def ramachandran_plot(body: RamaBody) -> dict:
-    return _guarded(
+    """Phi/psi points per residue and frame, with region statistics."""
+    return guarded(
         lambda: ramachandran(
             body.pdb_path,
             body.dcd_path,
@@ -66,12 +63,13 @@ def ramachandran_plot(body: RamaBody) -> dict:
 
 @router.post("/contact_frequency")
 def contact_map(body: ContactBody) -> dict:
+    """How often each residue pair is in contact over the frames."""
     options = body.model_dump(exclude={"pdb_path", "dcd_path"})
     options["stride"] = max(1, options["stride"])
-    return _guarded(lambda: contact_frequency(body.pdb_path, body.dcd_path, **options))
+    return guarded(lambda: contact_frequency(body.pdb_path, body.dcd_path, **options))
 
 
 @router.post("/contact_ligands")
 def ligands_in_topology(body: TopologyOnly) -> dict:
     """Ligand residue names (non-polymer, non-solvent, 2+ heavy atoms)."""
-    return _guarded(lambda: {"ligands": ligand_names(md.load_topology(body.pdb_path))})
+    return guarded(lambda: {"ligands": ligand_names(md.load_topology(body.pdb_path))})

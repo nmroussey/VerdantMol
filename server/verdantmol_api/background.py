@@ -21,6 +21,8 @@ ProgressTool = Callable[[dict, Callable[[dict], None]], dict]
 
 @dataclass
 class _Task:
+    """One run of a tool: its state, and the result or error once it ends."""
+
     tool: str
     state: str = "queued"  # queued -> running -> succeeded | failed
     result: dict | None = None
@@ -44,6 +46,7 @@ class TaskPool:
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
     def __post_init__(self) -> None:
+        """Start the worker threads that run queued tasks."""
         self._pool = ThreadPoolExecutor(max_workers=self.workers, thread_name_prefix="vm-task")
 
     def add_tool(self, name: str, fn: Tool | ProgressTool, *, reports_progress: bool = False) -> None:
@@ -72,6 +75,7 @@ class TaskPool:
         return task_id
 
     def _run(self, task: _Task, fn, params: dict, reporting: bool) -> None:
+        """Worker body: run the tool and record its result or error on the task."""
         task.state = "running"
 
         def report(progress: dict) -> None:

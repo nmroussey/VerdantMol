@@ -1,4 +1,4 @@
-"""Ligand page numbers against the trypsin baseline (specs/03)."""
+"""Ligand page numbers checked against reference values for the trypsin example."""
 
 from pathlib import Path
 

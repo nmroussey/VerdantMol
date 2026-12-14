@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { PageFrame } from '../../shell/PageFrame'
 import { useStore } from '../../state/session'
-import { NotYetRebuilt } from './NotYetRebuilt'
 import { Viewer3D } from './Viewer3D'
 
 const name = (p?: string | null) => (p ? (p.split('/').pop() ?? p) : '—')
@@ -39,11 +38,7 @@ export function ViewerScreen() {
         </button>
       </div>
       <div className="flex gap-5 items-start">
-        {session ? (
-          <Viewer3D session={session} nFrames={trajInfo?.nFrames ?? 1} />
-        ) : (
-          <NotYetRebuilt what="3D viewer" wave={4} />
-        )}
+        {session && <Viewer3D session={session} nFrames={trajInfo?.nFrames ?? 1} />}
       </div>
     </PageFrame>
   )

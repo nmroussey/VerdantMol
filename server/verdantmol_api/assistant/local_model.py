@@ -20,6 +20,8 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class ModelSpec:
+    """Where the local model file comes from, how to verify it, and its licence."""
+
     name: str
     repo: str
     revision: str  # a pinned commit, so the file can't change under us
@@ -32,6 +34,7 @@ class ModelSpec:
 
     @property
     def url(self) -> str:
+        """Download address of the file at the pinned revision."""
         return f"https://huggingface.co/{self.repo}/resolve/{self.revision}/{self.filename}"
 
 
@@ -58,6 +61,7 @@ MAX_TOKENS = 400
 
 
 def model_path() -> Path:
+    """Where the downloaded model file is kept."""
     return MODELS_DIR / MODEL.filename
 
 
@@ -69,11 +73,13 @@ def runtime_installed() -> bool:
 
 
 def model_installed() -> bool:
+    """Whether the model file is present at its full expected size."""
     p = model_path()
     return p.is_file() and p.stat().st_size == MODEL.size
 
 
 def status() -> dict:
+    """What the settings panel shows about the local model and its runtime."""
     return {
         "name": MODEL.name,
         "file": MODEL.filename,
@@ -97,10 +103,12 @@ CHUNK = 1 << 20
 
 
 def cancel_download() -> None:
+    """Ask a running download to stop at its next chunk."""
     _cancel.set()
 
 
 def _stream(url: str) -> Iterator[bytes]:
+    """Yield the file at `url` in CHUNK-sized pieces, following redirects."""
     import httpx
 
     with httpx.stream("GET", url, follow_redirects=True, timeout=httpx.Timeout(30.0, read=60.0)) as r:
@@ -148,6 +156,7 @@ def download(
 
 
 def delete_model() -> None:
+    """Delete the model file and release a loaded copy."""
     model_path().unlink(missing_ok=True)
     unload()
 
@@ -166,6 +175,7 @@ _lock = threading.Lock()
 
 
 def _check_ready() -> None:
+    """RuntimeError unless both the runtime and the model file are installed."""
     if not runtime_installed():
         raise RuntimeError("The local AI runtime (llama-cpp-python) is not installed.")
     if not model_installed():

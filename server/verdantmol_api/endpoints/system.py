@@ -9,12 +9,15 @@ router = APIRouter(prefix="/api/system", tags=["system"])
 
 
 class OpenSystem(BaseModel):
+    """Paths the user picked on the Load page; the trajectory is optional."""
+
     topology: str
     trajectory: str | None = None
 
 
 @router.post("/open")
 def open_system(body: OpenSystem) -> dict:
+    """Describe the system, or answer 400 with the reason the files cannot be used."""
     try:
         return describe_system(body.topology, body.trajectory)
     except LoadError as e:

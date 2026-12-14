@@ -1,4 +1,4 @@
-"""endpoints/ion_rdf.py — Ion–water radial distribution function endpoints.
+"""Ion–water radial distribution function endpoints.
 
   - POST /api/analysis/ion_candidates: ion and water residue types in a topology
   - POST /api/analysis/ion_rdf: per-ion and averaged ion–water g(r)

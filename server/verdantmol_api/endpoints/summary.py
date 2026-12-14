@@ -28,6 +28,7 @@ POOL.add_tool("master_summary", run_summary, reports_progress=True)
 
 @router.get("/analyses")
 def analyses() -> dict:
+    """The analyses a summary can include, plus the default output folder and name."""
     return {
         "analyses": [{"id": a.id, "label": a.label, "group": a.group} for a in ANALYSES],
         "default_output_dir": str(OUTPUT_ROOT),
@@ -37,22 +38,28 @@ def analyses() -> dict:
 
 @router.post("/check")
 def check_settings(req: SummaryRequest) -> dict:
+    """Problems with the chosen analyses or output folder, before anything runs."""
     return check(req)
 
 
 @router.get("/file")
 def download(path: str) -> FileResponse:
+    # Only paths this process wrote can be fetched, so this cannot serve other files from disk.
+    """Send a summary PDF that this server wrote."""
     if path not in WRITTEN or not Path(path).is_file():
         raise HTTPException(404, "Not a summary file.")
     return FileResponse(path, media_type="application/pdf", filename=Path(path).name)
 
 
 class RevealBody(BaseModel):
+    """Path of a summary file or folder to show."""
+
     path: str
 
 
 @router.post("/reveal")
 def reveal(body: RevealBody) -> dict:
+    """Open a summary folder this server wrote in Finder or the file manager."""
     if body.path not in WRITTEN or not Path(body.path).exists():
         raise HTTPException(404, "Not a summary folder.")
     opener = "open" if sys.platform == "darwin" else "xdg-open"
@@ -65,6 +72,7 @@ def reveal(body: RevealBody) -> dict:
 
 @router.post("/page_pdf")
 def page_pdf(req: PageSummaryRequest) -> Response:
+    """PDF of the Macromolecule or Ligand page, sent straight back as a download."""
     try:
         pdf, name = build_page_pdf(req)
     except ValueError as e:

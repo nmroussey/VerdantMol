@@ -31,6 +31,8 @@ Cell = str | int | float | None
 
 @dataclass
 class Chart:
+    """A rendered PNG chart, with the file stem and title used in the PDF."""
+
     name: str  # file stem, e.g. "rmsd"
     title: str
     png: bytes
@@ -40,12 +42,16 @@ class Chart:
 
 @dataclass
 class Table:
+    """Rows of a CSV file; the first row is the header."""
+
     name: str  # file stem, e.g. "rmsd"
     rows: list[list[Cell]]  # first row = header
 
 
 @dataclass
 class Output:
+    """Everything one analysis adds to the summary: charts, tables and notes."""
+
     charts: list[Chart] = field(default_factory=list)
     tables: list[Table] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -55,6 +61,7 @@ class Output:
 
 
 def _style(ax, title: str, xlabel: str, ylabel: str) -> None:
+    """Apply the summary's look: left-aligned title, small labels, light grid, open frame."""
     ax.set_title(title, loc="left", fontsize=11, fontweight="bold", color=INK)
     ax.set_xlabel(xlabel, fontsize=9, color=INK)
     ax.set_ylabel(ylabel, fontsize=9, color=INK)
@@ -66,6 +73,7 @@ def _style(ax, title: str, xlabel: str, ylabel: str) -> None:
 
 
 def _png(fig: Figure, name: str, title: str) -> Chart:
+    """Save a figure as a PNG Chart at the summary's resolution."""
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=DPI, facecolor="white")
     w, h = fig.get_size_inches()
@@ -73,6 +81,7 @@ def _png(fig: Figure, name: str, title: str) -> Chart:
 
 
 def _new(w: float = 8.0, h: float = 3.4) -> tuple[Figure, object]:
+    """A figure of the given size in inches with one set of axes."""
     fig = Figure(figsize=(w, h), layout="constrained")
     return fig, fig.add_subplot()
 
@@ -114,11 +123,13 @@ def scatter_chart(name, title, sets, xlabel, ylabel, *, xlim=None, ylim=None, si
 
 
 def _stats(values) -> str:
+    """'mean · min · max' text for a series, ignoring missing values."""
     v = np.asarray([x for x in values if x is not None], dtype=float)
     return f"mean {v.mean():.3f} · min {v.min():.3f} · max {v.max():.3f}" if v.size else "no values"
 
 
 def _columns(header: list[str], cols: list[list]) -> list[list[Cell]]:
+    """Header plus rows built from equal-length columns."""
     return [header, *[list(row) for row in zip(*cols, strict=True)]]
 
 
@@ -126,6 +137,7 @@ def _columns(header: list[str], cols: list[list]) -> list[list[Cell]]:
 
 
 def render_rmsd(r: dict, _b) -> Output:
+    """RMSD chart and CSV, plus the ligand RMSD when it was computed."""
     out = Output()
     x = r["frames"]
     title = "Backbone RMSD" if r["fit_label"] == "backbone" else f"RMSD ({r['fit_label']})"
@@ -193,6 +205,7 @@ def render_rmsd(r: dict, _b) -> Output:
 
 
 def render_rmsf(r: dict, _b) -> Output:
+    """RMSF charts (top 30 residues and all residues) and CSV."""
     out = Output()
     res = r["residues"]
     ranked = sorted(res, key=lambda d: -d["rmsf"])
@@ -230,6 +243,7 @@ def render_rmsf(r: dict, _b) -> Output:
 
 
 def render_rg(r: dict, _b) -> Output:
+    """Radius of gyration charts and CSV for the macromolecule and the ligand."""
     out = Output()
     x = r["frames"]
     header, cols = ["frame"], [x]
@@ -274,11 +288,13 @@ def render_rg(r: dict, _b) -> Output:
 
 
 def render_sasa(r: dict, _b) -> Output:
+    """One SASA chart per residue or group, and a CSV with every series."""
     out = Output()
     x = r["frames"]
     header, cols = ["frame"], [x]
 
     def add(name: str, title: str, values: list, column: str) -> None:
+        """Add one SASA series as a chart, a note and a CSV column."""
         out.charts.append(series_chart(name, title, x, [("SASA", values, GREEN)], "Frame", "Area (Å²)"))
         out.notes.append(f"{title} (Å²): {_stats(values)}")
         header.append(column)
@@ -298,6 +314,7 @@ def render_sasa(r: dict, _b) -> Output:
 
 
 def render_com(r: dict, _b) -> Output:
+    """COM distance chart and CSV, with notes describing both groups."""
     out = Output()
     out.charts.append(
         series_chart(
@@ -319,6 +336,7 @@ def render_com(r: dict, _b) -> Output:
 
 
 def render_cluster(r: dict, _b) -> Output:
+    """PCA scatter coloured by cluster, a population chart, variance notes and CSV."""
     out = Output()
     labels = np.asarray(r["labels"])
     pc1, pc2 = np.asarray(r["pc1"]), np.asarray(r["pc2"])
@@ -359,6 +377,7 @@ DSSP_CODES = {"H": 0, "E": 1, "C": 2}
 
 
 def render_dssp(r: dict, _b) -> Output:
+    """Secondary structure map (residues by frames) and CSV."""
     out = Output()
     grid = np.array([[DSSP_CODES.get(ch, 2) for ch in row] for row in r["codes"]])
     fig, ax = _new(h=min(9.0, 1.6 + 0.02 * len(r["residues"])))
@@ -393,6 +412,7 @@ def render_dssp(r: dict, _b) -> Output:
 
 
 def _density(name: str, title: str, d: dict, colour: str) -> Chart:
+    """Histogram with its KDE curve for one angle, from -180 to 180 degrees."""
     fig, ax = _new(h=2.6)
     centres = d["bin_centres"]
     width = centres[1] - centres[0] if len(centres) > 1 else 10
@@ -405,6 +425,7 @@ def _density(name: str, title: str, d: dict, colour: str) -> Chart:
 
 
 def render_phipsi(r: dict, _b) -> Output:
+    """Phi/psi scatter of the chosen residues, angle densities and CSV."""
     out = Output()
     x = r["frames"]
     res = r["residues"]
@@ -451,6 +472,7 @@ def render_phipsi(r: dict, _b) -> Output:
 
 
 def render_chi(r: dict, _b) -> Output:
+    """Density chart per residue and chi angle, and a CSV of the values."""
     out = Output()
     header, cols = [], []
     for i, d in enumerate(r["residues"]):
@@ -471,6 +493,7 @@ def render_chi(r: dict, _b) -> Output:
 
 
 def render_contacts(r: dict, _b) -> Output:
+    """Contact map heatmap, top-contact notes and the matrix as CSV."""
     out = Output()
     m = np.asarray(r["matrix"], dtype=float)
     rows, cols_ = r["row_labels"], r["col_labels"]
@@ -505,6 +528,7 @@ def render_contacts(r: dict, _b) -> Output:
 
 
 def render_native(r: dict, _b) -> Output:
+    """Fraction of native contacts Q over the frames, and CSV."""
     out = Output()
     out.charts.append(
         series_chart(
@@ -583,6 +607,7 @@ def _raw_chart(b64: str, name: str, title: str) -> Chart:
 
 
 def render_rdf(r: dict, _b) -> Output:
+    """Ion-water g(r) and coordination number n(r) charts, with the peak notes and CSV."""
     out = Output()
     rr = np.asarray(r["r"])
     base = f"rdf_{r['ion_resname']}{'_' + r['ion_atom'] if r.get('ion_atom') else ''}_{r['water_atom']}"
@@ -623,6 +648,7 @@ def render_rdf(r: dict, _b) -> Output:
 
 
 def render_rama(r: dict, _b) -> Output:
+    """Ramachandran plot over the reference regions, favoured/allowed shares and CSV."""
     out = Output()
     phi, psi = np.asarray(r["phi"], dtype=float), np.asarray(r["psi"], dtype=float)
     n_res = phi.shape[1] if phi.ndim == 2 else 0
@@ -665,6 +691,7 @@ def render_rama(r: dict, _b) -> Output:
 
 
 def render_pkatraj(r: dict, _b) -> Output:
+    """Heatmap of residue pKa over frames, centred on the chosen pH, and CSV."""
     out = Output()
     vals = np.array([[np.nan if v is None else v for v in row] for row in r["pka"]], dtype=float)
     ph = r["ph"]
@@ -693,6 +720,7 @@ def render_pkatraj(r: dict, _b) -> Output:
 
 
 def render_valence(r: dict, _b) -> Output:
+    """Table of atoms with too many bonds, drawn as an image, and CSV."""
     out = Output()
     problems = [p for key in ("ligand", "macro") if r.get(key) for p in r[key]["problems"]]
     for key, name in (("ligand", "Ligand"), ("macro", "Macromolecule")):
@@ -721,6 +749,7 @@ def render_valence(r: dict, _b) -> Output:
 
 
 def render_geometry(r: dict, b) -> Output:
+    """Angle or dihedral chart over frames, with notes and CSV."""
     out = Output()
     word = "Angle" if b.kind == "angle" else "Dihedral"
     title = f"{word}: {' – '.join(r['atoms'])}"

@@ -64,6 +64,7 @@ class MdFolderRequest(BaseModel):
 
 
 def _md_folder(path: str) -> Path:
+    """The run folder, if it holds an md_config.json; 400 otherwise."""
     p = Path(path)
     if not (p / "md_config.json").exists():
         raise HTTPException(400, f"Not an MD run folder: {p}")
@@ -95,6 +96,7 @@ def md_test(req: MdFolderRequest) -> dict:
 
 
 def _pid_alive(folder: Path) -> int | None:
+    """PID of the folder's simulation if it is still running, else None."""
     pid_file = folder / "run.pid"
     if not pid_file.exists():
         return None

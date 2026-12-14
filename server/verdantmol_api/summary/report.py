@@ -34,11 +34,17 @@ WRITTEN: set[str] = set()
 
 
 class SummaryItem(BaseModel):
+    """One analysis to include: its tool id and the settings from its form."""
+
     tool: str
     params: dict = {}
 
 
 class SummaryRequest(BaseModel):
+    """Everything a summary run needs: the system, the analyses, where to write
+    and whether to also save each table as CSV and each chart as PNG.
+    """
+
     pdb_path: str
     dcd_path: str | None = None
     stride: int = Field(1, ge=1)
@@ -51,6 +57,7 @@ class SummaryRequest(BaseModel):
 
 
 def default_folder_name(now: datetime | None = None) -> str:
+    """Output folder name stamped with the date and time."""
     return f"VerdantMol_summary_{(now or datetime.now()):%Y-%m-%d_%H%M%S}"
 
 
@@ -69,6 +76,7 @@ def _scrub(text: str) -> str:
 
 
 def _message(e: ValidationError) -> str:
+    """A pydantic validation error as one readable line ('field: problem; ...')."""
     return "; ".join(f"{'.'.join(map(str, d['loc'])) or 'value'}: {d['msg']}" for d in e.errors())
 
 
@@ -123,10 +131,12 @@ def check(req: SummaryRequest) -> dict:
 
 
 def _stem(text: str) -> str:
+    """File-name-safe version of a chart or table name."""
     return re.sub(r"[^A-Za-z0-9_.\-]+", "_", text).strip("_") or "chart"
 
 
 def _write_files(out: Output, index: int, tool: str, folder: Path, save_csv: bool, save_png: bool) -> None:
+    """Save one analysis's tables as CSV and charts as PNG, in a numbered sub-folder."""
     sub = f"{index:02d}_{tool}"
     if save_csv:
         d = folder / "csv" / sub
@@ -147,6 +157,7 @@ def _write_files(out: Output, index: int, tool: str, folder: Path, save_csv: boo
 
 
 def _settings_text(body: BaseModel) -> str:
+    """The settings an analysis ran with, as one line for its PDF section."""
     skip = {"pdb_path", "dcd_path"}
     parts = []
     for k, v in body.model_dump().items():
@@ -168,7 +179,10 @@ LINE = 0.19
 
 
 class _Page:
+    """One PDF page being laid out from the top down: text lines and chart images."""
+
     def __init__(self) -> None:
+        """Start an empty page with the cursor at the top margin."""
         self.ops: list[tuple] = []
         self.y = TOP  # next free height from the bottom, inches
 
@@ -181,19 +195,27 @@ class _Page:
         x: float = MARGIN,
         gap: float = LINE,
     ) -> None:
+        """Add a line of text at the cursor and move down by `gap` inches."""
         self.ops.append(("text", x, self.y, s, size, color, weight))
         self.y -= gap
 
     def image(self, chart: Chart, w: float, h: float) -> None:
+        """Add a chart centred at the cursor, w by h inches, and move below it."""
         self.ops.append(("image", MARGIN + (WIDTH - w) / 2, self.y - h, w, h, chart))
         self.y -= h + 0.22
 
 
 def _wrap(s: str, width: int = 105) -> list[str]:
+    """Wrap a long line for the PDF (an empty string gives one empty line)."""
     return textwrap.wrap(s, width) or [""]
 
 
 def _section_pages(n: int, item: dict, out: Output | None, settings: str) -> list[_Page]:
+    """Lay out one analysis: heading, settings, then its notes and charts.
+
+    Starts a new page when the next block does not fit. A failed analysis
+    shows its error instead of charts.
+    """
     page = _Page()
     pages = [page]
     page.text(f"{n}. {item['label']}", size=16, weight="bold", gap=0.3)
@@ -271,6 +293,7 @@ def _cover(
 
 
 def _draw(pdf: PdfPages, page: _Page, number: int, total: int, footer: str) -> None:
+    """Render a laid-out page into the PDF, with the footer and page number."""
     fig = Figure(figsize=(PAGE_W, PAGE_H))
     for op in page.ops:
         if op[0] == "text":
@@ -333,6 +356,10 @@ def write_pdf(
     settings: list[str],
     when: datetime,
 ) -> int:
+    """Write the whole summary PDF: a cover page, then one section per analysis.
+
+    Returns the number of pages written.
+    """
     fields = [
         ("Topology", _name_only(req.pdb_path)),
         ("Trajectory", _name_only(req.dcd_path) or "none (topology frames only)"),
@@ -382,6 +409,7 @@ def run_summary(params: dict, report: Callable[[dict], None] = lambda _p: None) 
     settings: list[str] = []
 
     def tell(stage: str) -> None:
+        """Send the current stage and per-analysis states to the browser."""
         report({"stage": stage, "folder": str(folder), "items": [dict(i) for i in items]})
 
     for k, (it, item) in enumerate(zip(req.analyses, items, strict=True), 1):

@@ -25,6 +25,10 @@ _SOLVENT = {"HOH", "WAT", "SOL", "TIP3", "TIP3P", "TIP4P", "SPC", "T3P", "H2O"}
 
 @dataclass
 class Loaded:
+    """A run ready for analysis: unwrapped frames, the topology file's own
+    coordinates, and each kept frame's original index.
+    """
+
     traj: md.Trajectory
     reference: md.Trajectory  # the topology file's own coordinates
     frames: np.ndarray  # original frame index of every kept frame
@@ -52,6 +56,7 @@ def image_near_macro(traj: md.Trajectory) -> md.Trajectory:
 
 
 def load(pdb_path: str, dcd_path: str | None, stride: int = 1) -> Loaded:
+    """Load every stride-th frame and unwrap them, or use the PDB alone without a trajectory."""
     stride = max(1, int(stride))
     reference = md.load(pdb_path)
     if dcd_path:
@@ -65,10 +70,12 @@ def load(pdb_path: str, dcd_path: str | None, stride: int = 1) -> Loaded:
 
 
 def macro_atoms(top: md.Topology) -> np.ndarray:
+    """Indices of every protein and nucleic acid atom."""
     return np.array([a.index for a in top.atoms if a.residue.is_protein or a.residue.is_nucleic], dtype=int)
 
 
 def ligand_atoms(top: md.Topology, resname: str) -> np.ndarray:
+    """Indices of the atoms of every residue with this name (none for an empty name)."""
     name = resname.strip()
     if not name:
         return np.array([], dtype=int)
@@ -76,6 +83,7 @@ def ligand_atoms(top: md.Topology, resname: str) -> np.ndarray:
 
 
 def backbone_atoms(top: md.Topology) -> np.ndarray:
+    """Protein backbone atoms, or the sugar-phosphate backbone for nucleic acids."""
     idx = top.select("backbone")
     if idx.size == 0:  # nucleic acids: sugar-phosphate backbone
         idx = top.select('name P or name "O5\'" or name "C5\'" or name "C4\'" or name "C3\'" or name "O3\'"')
@@ -83,6 +91,7 @@ def backbone_atoms(top: md.Topology) -> np.ndarray:
 
 
 def select(top: md.Topology, text: str) -> np.ndarray:
+    """Atoms matching an MDTraj selection; ValueError if it is invalid or matches nothing."""
     try:
         idx = top.select(text)
     except Exception as e:  # MDTraj raises several types for bad syntax
@@ -93,6 +102,7 @@ def select(top: md.Topology, text: str) -> np.ndarray:
 
 
 def stats(values: np.ndarray) -> dict:
+    """Mean, maximum and minimum of a series."""
     v = np.asarray(values, dtype=float)
     return {"mean": float(v.mean()), "max": float(v.max()), "min": float(v.min())}
 
@@ -101,6 +111,7 @@ def stats(values: np.ndarray) -> dict:
 
 
 def _rmsd_no_fit(xyz: np.ndarray, ref: np.ndarray) -> np.ndarray:
+    """Per-frame RMSD to the reference without superposing first."""
     return np.sqrt(((xyz - ref[None]) ** 2).sum(axis=2).mean(axis=1))
 
 
@@ -140,20 +151,6 @@ def symmetry_mappings(mol: Chem.Mol, limit: int = 5000) -> list[list[int]]:
     ranks = list(Chem.CanonicalRankAtoms(mol, breakTies=False))
     matches = mol.GetSubstructMatches(mol, uniquify=False, maxMatches=limit, useChirality=False)
     return [list(m) for m in matches if all(ranks[i] == ranks[j] for i, j in enumerate(m))]
-
-
-def _fitted_rmsd(xyz: np.ndarray, ref: np.ndarray) -> np.ndarray:
-    """Per-frame RMSD after the best rotation/translation of each frame onto
-    `ref` (Kabsch). xyz: (frames, atoms, 3), ref: (atoms, 3)."""
-    p = xyz - xyz.mean(axis=1, keepdims=True)
-    q = ref - ref.mean(axis=0)
-    h = np.einsum("fai,aj->fij", p, q)
-    u, _, vt = np.linalg.svd(h)
-    d = np.sign(np.linalg.det(np.einsum("fij,fjk->fik", u, vt)))
-    u[:, :, -1] *= d[:, None]
-    rot = np.einsum("fij,fjk->fik", u, vt)
-    moved = np.einsum("fai,fij->faj", p, rot)
-    return np.sqrt(((moved - q[None]) ** 2).sum(axis=2).mean(axis=1))
 
 
 def _ligand_near_reference(
@@ -309,6 +306,7 @@ def rmsf(pdb_path: str, dcd_path: str | None, *, stride: int = 1) -> dict:
 
 
 def _rg(traj: md.Trajectory, atoms: np.ndarray) -> dict:
+    """Mass-weighted and plain radius of gyration in Å per frame for some atoms."""
     part = traj.atom_slice(atoms)
     masses = np.array([a.element.mass for a in part.topology.atoms])
     weighted = md.compute_rg(part, masses=masses) * NM_TO_A
@@ -323,6 +321,7 @@ def _rg(traj: md.Trajectory, atoms: np.ndarray) -> dict:
 
 
 def radius_of_gyration(pdb_path: str, dcd_path: str | None, *, stride: int = 1, ligand: str = "") -> dict:
+    """Radius of gyration per frame of the macromolecule and, if named, the ligand."""
     data = load(pdb_path, dcd_path, stride)
     top = data.traj.topology
     macro = macro_atoms(top)
@@ -340,6 +339,7 @@ def radius_of_gyration(pdb_path: str, dcd_path: str | None, *, stride: int = 1, 
 
 
 def _residue_sasa(traj: md.Trajectory) -> np.ndarray:
+    """Solvent-accessible surface area per residue and frame, in Å² (Shrake-Rupley)."""
     return md.shrake_rupley(traj, mode="residue") * NM2_TO_A2
 
 
@@ -409,6 +409,11 @@ def sasa(
 
 
 def group_atoms(top: md.Topology, kind: str, value: str, ligand: str) -> np.ndarray:
+    """Atoms of one group for the COM distance tool.
+
+    `kind` is protein, nucleic, ligand, resids (`value` lists residue
+    numbers) or custom (`value` is an MDTraj selection).
+    """
     if kind == "protein":
         idx = top.select("protein")
     elif kind == "nucleic":
@@ -431,6 +436,7 @@ def group_atoms(top: md.Topology, kind: str, value: str, ligand: str) -> np.ndar
 
 
 def _summary(top: md.Topology, atoms: np.ndarray) -> dict:
+    """Atom and residue counts of a group, with the first residue labels for display."""
     seen: list[str] = []
     for a in atoms:
         r = top.atom(int(a)).residue
@@ -457,12 +463,13 @@ def com_distance(
     ligand: str = "",
     stride: int = 1,
 ) -> dict:
+    """Distance in Å between the centres of two atom groups, per frame."""
     data = load(pdb_path, dcd_path, stride)
     top = data.traj.topology
     a = group_atoms(top, a_kind, a_value, ligand)
     b = group_atoms(top, b_kind, b_value, ligand)
-    # Centre of each group as the plain average of its atom positions (the
-    # baseline the app has always reported; mass weighting moves it ~0.2 Å).
+    # Centre of each group as the plain average of its atom positions
+    # (geometric centre; mass weighting would move it by about 0.2 Å).
     ca = data.traj.xyz[:, a].mean(axis=1)
     cb = data.traj.xyz[:, b].mean(axis=1)
     dist = np.linalg.norm(ca - cb, axis=1) * NM_TO_A

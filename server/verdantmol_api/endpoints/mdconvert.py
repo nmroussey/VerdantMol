@@ -32,6 +32,10 @@ FORMATS: dict[str, tuple[str, str]] = {
 
 
 class ConvertBody(BaseModel):
+    """Request for one conversion. start/stop are 1-based and inclusive; stride keeps every Nth
+    frame.
+    """
+
     topology: str
     trajectory: str | None = None
     format: str = "xtc"
@@ -43,7 +47,9 @@ class ConvertBody(BaseModel):
 
 
 def _target(body: ConvertBody, source: Path, ext: str) -> Path:
+    """Output path in the outputs folder, built from the requested name or the source file name."""
     stem = body.output_name.strip() or f"{source.stem}_converted"
+    # Keep only the file name and safe characters, so the output always lands in OUTPUT_ROOT.
     stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(stem).name)
     if stem.lower().endswith(f".{ext}"):
         stem = stem[: -len(ext) - 1]
@@ -52,11 +58,17 @@ def _target(body: ConvertBody, source: Path, ext: str) -> Path:
 
 @router.get("/formats")
 def formats() -> dict:
+    """List the output formats with their extensions and descriptions."""
     return {"formats": [{"id": k, "ext": e, "label": lbl} for k, (e, lbl) in FORMATS.items()]}
 
 
 @router.post("")
 def convert(body: ConvertBody) -> dict:
+    """Convert the run: frame range and stride first, then the atom selection, then save.
+
+    Answers 400 for a bad frame range, selection or format, and 500 when
+    writing the file fails.
+    """
     if body.format not in FORMATS:
         raise HTTPException(400, f"Unknown output format '{body.format}'.")
     try:
@@ -71,6 +83,7 @@ def convert(body: ConvertBody) -> dict:
         raise HTTPException(400, f"Start frame {body.start} is past the last frame ({traj.n_frames}).")
     if stop < body.start:
         raise HTTPException(400, "The stop frame is before the start frame.")
+    # UI frames are 1-based and inclusive; Python slices are 0-based and exclusive.
     traj = traj[body.start - 1 : stop : body.stride]
 
     if body.selection.strip():

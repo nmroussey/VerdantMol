@@ -9,6 +9,7 @@ import sys
 
 
 def main() -> None:
+    """Read one job as JSON on stdin, answer it with the local model, print JSON on stdout."""
     job = json.load(sys.stdin)
     from llama_cpp import Llama, LlamaGrammar
 

@@ -34,6 +34,8 @@ HOSTED_TIMEOUT_S = 60.0
 
 
 class Settings(BaseModel):
+    """Saved assistant settings: the chosen provider and each provider's key and model."""
+
     provider: str = "rules"
     anthropic_key: str = ""
     anthropic_model: str = "claude-haiku-5-5"
@@ -59,6 +61,7 @@ class SettingsUpdate(BaseModel):
 
 
 def load_settings() -> Settings:
+    """Saved settings, or the defaults when the file is missing or unreadable."""
     try:
         return Settings.model_validate_json(CONFIG_FILE.read_text())
     except (OSError, ValueError):
@@ -66,6 +69,10 @@ def load_settings() -> Settings:
 
 
 def save_settings(update: SettingsUpdate) -> Settings:
+    """Apply the fields that were sent, check them and write the settings file.
+
+    Raises ValueError for an unknown provider or a malformed server address.
+    """
     if update.provider is not None and update.provider not in PROVIDERS:
         raise ValueError(f"Unknown provider '{update.provider}'.")
     if update.openai_url:
@@ -87,19 +94,23 @@ def save_settings(update: SettingsUpdate) -> Settings:
 
 
 def _key(saved: str, env: str) -> str:
+    """The saved API key, else the one in the environment variable `env`."""
     return saved or os.environ.get(env, "")
 
 
 def _masked(key: str) -> str | None:
+    """Key shown as its last four characters ('set' when too short to show safely)."""
     return f"…{key[-4:]}" if len(key) >= 8 else ("set" if key else None)
 
 
 def is_local_address(url: str) -> bool:
+    """Whether a URL points at this machine."""
     host = (urlparse(url).hostname or "").lower()
     return host in ("localhost", "127.0.0.1", "::1") or host.endswith(".localhost")
 
 
 def leaves_machine(provider: str, s: Settings) -> bool:
+    """Whether asking this provider sends the question off this computer."""
     if provider in ("rules", "local"):
         return False
     if provider == "openai_compatible":
@@ -132,6 +143,11 @@ def public_settings() -> dict:
 
 
 def _post(url: str, headers: dict, body: dict) -> dict:
+    """POST JSON to a hosted provider and return its reply.
+
+    Network failures, refused keys and rate limits become short
+    messages the user can act on.
+    """
     try:
         r = httpx.post(url, headers=headers, json=body, timeout=HOSTED_TIMEOUT_S)
     except httpx.TimeoutException as e:
@@ -148,6 +164,7 @@ def _post(url: str, headers: dict, body: dict) -> dict:
 
 
 def _anthropic(system: str, user: str, s: Settings) -> str:
+    """Ask Claude through the Anthropic Messages API and return the reply text."""
     key = _key(s.anthropic_key, "ANTHROPIC_API_KEY")
     if not key:
         raise RuntimeError("Add an Anthropic API key in the assistant's settings first.")
@@ -165,6 +182,7 @@ def _anthropic(system: str, user: str, s: Settings) -> str:
 
 
 def _gemini(system: str, user: str, s: Settings) -> str:
+    """Ask Gemini through the generateContent API (JSON reply mode) and return the text."""
     key = _key(s.gemini_key, "GEMINI_API_KEY")
     if not key:
         raise RuntimeError("Add a Gemini API key in the assistant's settings first.")
@@ -182,6 +200,7 @@ def _gemini(system: str, user: str, s: Settings) -> str:
 
 
 def _openai_compatible(system: str, user: str, s: Settings) -> str:
+    """Ask an OpenAI-compatible server (Ollama, LM Studio and the like) and return the text."""
     if not s.openai_model:
         raise RuntimeError("Enter the model name your server uses (e.g. gemma4:e2b) in the settings first.")
     headers = {"content-type": "application/json"}
@@ -203,6 +222,8 @@ def _openai_compatible(system: str, user: str, s: Settings) -> str:
 
 
 class AskBody(BaseModel):
+    """One question to the assistant, with the facts about the loaded system."""
+
     question: str = Field(..., min_length=1, max_length=prompt.MAX_QUESTION)
     facts: SystemFacts | None = None
     # Which provider to use for this question; defaults to the saved one.

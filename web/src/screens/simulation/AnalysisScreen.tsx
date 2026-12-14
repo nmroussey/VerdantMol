@@ -6,7 +6,6 @@ import { AnalysisSettings } from './AnalysisSettings'
 import { HowCanIHelp } from './assistant/HowCanIHelp'
 import { LigandPage } from './LigandPage'
 import { MacroPage } from './MacroPage'
-import { NotYetRebuilt } from './NotYetRebuilt'
 import { fits, NEEDS_MESSAGE, type Needs } from './summary/availability'
 import { MasterSummary } from './summary/MasterSummary'
 import { ContactMapTab } from './tools/ContactMapTab'
@@ -33,8 +32,8 @@ interface ToolEntry {
   id: string
   label: string
   needs?: Needs
-  /** The working panel, or the rebuild wave that brings it back. */
-  panel: ToolPanel | { wave: number }
+  /** The panel that runs the tool. */
+  panel: ToolPanel
   /** The panel draws its own "?" script button. */
   ownHelp?: boolean
 }
@@ -363,7 +362,7 @@ export function AnalysisScreen({ initialTool = 'rmsd' }: { initialTool?: string 
               </>
             )}
             {PAGES.filter((t) => opened.has(t.id)).map((t) => {
-              const Panel = typeof t.panel === 'function' ? t.panel : null
+              const Panel = t.panel
               return (
                 <div key={t.id} hidden={t.id !== current}>
                   <div className="flex items-start justify-between gap-3 mb-4">
@@ -385,11 +384,7 @@ export function AnalysisScreen({ initialTool = 'rmsd' }: { initialTool?: string 
                     </div>
                     {!t.ownHelp && <HowGenerated tool={t.id} />}
                   </div>
-                  {Panel ? (
-                    <Panel session={session} stride={session.stride} />
-                  ) : (
-                    <NotYetRebuilt what={t.label} wave={(t.panel as { wave: number }).wave} />
-                  )}
+                  <Panel session={session} stride={session.stride} />
                 </div>
               )
             })}

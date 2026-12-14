@@ -64,24 +64,6 @@ export function useAutoResolveLigand(): void {
   }, [session, candidates, setSession])
 }
 
-/**
- * Keep a selection string that was built from the ligand name in step with
- * it: when the ligand changes, `resname OLD` becomes `resname NEW`. A string
- * the user edited into something else is left alone.
- */
-export function useFollowLigandSelection(
-  ligName: string,
-  setSelection: (update: (prev: string) => string) => void,
-): void {
-  const prevLig = useRef(ligName)
-  useEffect(() => {
-    const old = prevLig.current
-    prevLig.current = ligName
-    if (old === ligName) return
-    setSelection((prev) => (prev.trim() === `resname ${old}` ? `resname ${ligName}` : prev))
-  }, [ligName, setSelection])
-}
-
 const OTHER = '__other__'
 
 const selectCls =

@@ -19,7 +19,7 @@ export function fits(needs: Needs | undefined, info: LoadedSystem | null): boole
 }
 
 /** Needs of each analysis the master summary offers (same as the tool list). */
-export const SUMMARY_NEEDS: Record<string, Needs | undefined> = {
+const SUMMARY_NEEDS: Record<string, Needs | undefined> = {
   dssp: 'protein',
   phipsi: 'protein',
   chi: 'protein',

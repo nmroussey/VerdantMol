@@ -33,6 +33,7 @@ Tools (id: name - purpose):
 
 
 def tool_lines(facts: SystemFacts | None) -> str:
+    """One line per tool for the prompt ('id: label - purpose'), marking unavailable ones."""
     lines = []
     for g in GUIDE:
         reason = missing(g, facts)
@@ -47,6 +48,7 @@ def build(question: str, facts: SystemFacts | None) -> tuple[str, str]:
 
 
 def usable_ids(facts: SystemFacts | None) -> list[str]:
+    """Ids of the tools that can run on this system."""
     return [g.id for g in GUIDE if not missing(g, facts)]
 
 
@@ -80,6 +82,7 @@ class BadReply(ValueError):
 
 def _first_json_object(text: str) -> dict:
     # Hosted models sometimes wrap JSON in a ```json fence or add a sentence.
+    """The first JSON object in a model's reply; BadReply if there is none."""
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     start = text.find("{")
     if start < 0:

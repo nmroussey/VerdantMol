@@ -25,11 +25,13 @@ POOL.add_tool("assistant_download", local_model.download, reports_progress=True)
 
 @router.get("/settings")
 def get_settings() -> dict:
+    """Current provider, masked API keys and the local model's status."""
     return providers.public_settings()
 
 
 @router.post("/settings")
 def set_settings(update: providers.SettingsUpdate) -> dict:
+    """Save a settings change; a bad value comes back as a 400 with the reason."""
     try:
         providers.save_settings(update)
     except ValueError as e:
@@ -38,22 +40,27 @@ def set_settings(update: providers.SettingsUpdate) -> dict:
 
 
 class PreviewBody(BaseModel):
+    """The question and system facts the user is about to send."""
+
     question: str = ""
     facts: SystemFacts | None = None
 
 
 @router.post("/preview")
 def preview(body: PreviewBody) -> dict:
+    """Show the exact text a provider would receive (question capped at 600 characters)."""
     return providers.what_is_sent(body.facts, body.question[:600])
 
 
 @router.post("/cancel")
 def cancel() -> dict:
+    """Stop a local model download that is in progress."""
     local_model.cancel_download()
     return {"ok": True}
 
 
 @router.post("/delete_model")
 def delete_model() -> dict:
+    """Remove the downloaded local model and return the updated settings."""
     local_model.delete_model()
     return providers.public_settings()

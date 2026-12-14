@@ -15,6 +15,7 @@ router = APIRouter(prefix="/api/files", tags=["files"])
 
 
 def _places() -> list[dict]:
+    """Quick-access folders that exist on this machine, as id, label and path."""
     home = Path.home()
     spots = [
         ("home", "Home", home),
@@ -33,6 +34,7 @@ def list_places() -> dict:
 
 
 def _describe(entry: Path) -> dict | None:
+    """One listing entry, or None when the entry cannot be read (e.g. a broken link)."""
     try:
         is_dir = entry.is_dir()
         size = None if is_dir else entry.stat().st_size
@@ -69,6 +71,8 @@ def fetch_output(path: str):
     """Download a file the tools wrote. Only files under the outputs folder."""
     target = Path(path).expanduser().resolve()
     root = OUTPUT_ROOT.resolve()
+    # resolve() above removes '..' and symlinks, so this check keeps downloads inside the outputs
+    # folder.
     if root not in target.parents or not target.is_file():
         raise HTTPException(404, "Not an output file.")
     return FileResponse(target, filename=target.name)

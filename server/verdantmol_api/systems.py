@@ -24,10 +24,16 @@ class LoadError(ValueError):
 
 
 def _ext(path: Path) -> str:
+    """Lower-case extension without the dot, e.g. 'pdb'."""
     return path.suffix.lower().lstrip(".")
 
 
 def _readable(path_text: str, role: str, allowed: frozenset[str]) -> Path:
+    """Return the path if it exists, is a file of an accepted format and can be read.
+
+    Raises LoadError with a message naming the role ('topology' or
+    'trajectory') when it cannot be used.
+    """
     if not path_text or not path_text.strip():
         raise LoadError(f"No {role} file was given.")
     path = Path(path_text.strip()).expanduser()
@@ -39,6 +45,7 @@ def _readable(path_text: str, role: str, allowed: frozenset[str]) -> Path:
         kinds = ", ".join(sorted(allowed))
         raise LoadError(f"{path.name} is not a {role} format VerdantMol reads ({kinds}).")
     try:
+        # Reading one byte catches permission errors that exists() does not.
         with path.open("rb") as fh:
             fh.read(1)
     except OSError as e:
@@ -54,6 +61,8 @@ def count_frames(trajectory: Path, topology: md.Topology) -> tuple[int, int]:
             head = handle.read(n_frames=1)
         xyz = head[0] if isinstance(head, tuple) else head
         return frames, int(xyz.shape[1])
+    # Some formats cannot report their length or be read by handle: count frames by streaming small
+    # chunks instead.
     except (TypeError, NotImplementedError, OSError, ValueError, AttributeError, IndexError):
         frames, atoms = 0, topology.n_atoms
         for chunk in md.iterload(str(trajectory), top=topology, chunk=200):
@@ -63,6 +72,7 @@ def count_frames(trajectory: Path, topology: md.Topology) -> tuple[int, int]:
 
 
 def _composition(top: md.Topology) -> dict:
+    """Count protein, nucleic and water residues and name the system kind."""
     protein = sum(1 for r in top.residues if r.is_protein)
     nucleic = sum(1 for r in top.residues if r.is_nucleic)
     waters = sum(1 for r in top.residues if r.name.upper() in _WATER_RESNAMES or r.is_water)
@@ -74,6 +84,7 @@ def _composition(top: md.Topology) -> dict:
         kind = "nucleic"
     else:
         kind = "other"
+    # Chains made only of water, ions or ligands are not counted as macromolecule chains.
     chains = sum(1 for c in top.chains if any(r.is_protein or r.is_nucleic for r in c.residues))
     return {
         "kind": kind,

@@ -1,4 +1,4 @@
-"""science/ion_rdf.py — Ion detection and ion–water radial distribution functions.
+"""Ion detection and ion–water radial distribution functions.
 
 Two pieces:
 
@@ -173,10 +173,12 @@ _CHARGE_RE = re.compile(r"(\d*)([+-])$")
 
 
 def _norm(name: str) -> str:
+    """Residue or atom name, trimmed and upper-cased for lookups."""
     return name.strip().upper()
 
 
 def _is_water(res: md.core.topology.Residue) -> bool:
+    """Whether a residue is water, by MDTraj's flag or a known water name."""
     return res.is_water or _norm(res.name) in WATER_NAMES
 
 
@@ -230,6 +232,7 @@ def _ion_key(name: str) -> str | None:
 def _is_polymer(res: md.core.topology.Residue) -> bool:
     # mdtraj's residue tables flag some ion names (e.g. CAL) as protein, so a
     # lone atom is never treated as polymer.
+    """Whether a residue is part of a protein or nucleic acid chain."""
     return res.n_atoms > 1 and bool(res.is_protein or getattr(res, "is_nucleic", False))
 
 
@@ -287,9 +290,7 @@ def find_ions(top: md.Topology) -> dict:
             continue
         atoms = ion_atoms_of(res)
         if not atoms:
-            o = others.setdefault(
-                res.name, {"resname": res.name, "count": 0, "n_atoms": res.n_atoms}
-            )
+            o = others.setdefault(res.name, {"resname": res.name, "count": 0, "n_atoms": res.n_atoms})
             o["count"] += 1
             continue
         single = res.n_atoms == 1
@@ -350,6 +351,7 @@ def find_waters(top: md.Topology) -> list[dict]:
 
 
 def _load(pdb_path: str, dcd_path: str | None, stride: int) -> md.Trajectory:
+    """Load the trajectory (every stride-th frame), or the PDB alone without one."""
     if dcd_path and Path(dcd_path).exists():
         return md.load(dcd_path, top=pdb_path, stride=max(1, stride))
     return md.load(pdb_path)
@@ -439,18 +441,14 @@ def ion_water_rdf(
             )
         for a in atoms:
             ion_atoms.append(a.index)
-            ion_labels.append(
-                f"{r.name}{r.resSeq}" if r.n_atoms == 1 else f"{r.name}{r.resSeq}:{a.name}"
-            )
+            ion_labels.append(f"{r.name}{r.resSeq}" if r.n_atoms == 1 else f"{r.name}{r.resSeq}:{a.name}")
     if not ion_atoms:
         raise ValueError(f"No atom named {ion_atom!r} in residue {ion_resname}.")
     # Residue numbers can repeat (wrapped or shared resSeq); keep labels unique.
     if len(set(ion_labels)) < len(ion_labels):
         ion_labels = [f"{lab}#{idx + 1}" for lab, idx in zip(ion_labels, ion_atoms, strict=True)]
 
-    water_res = [
-        r for r in top.residues if _is_water(r) and (not water_resname or r.name == water_resname)
-    ]
+    water_res = [r for r in top.residues if _is_water(r) and (not water_resname or r.name == water_resname)]
     ox: list[int] = []
     for r in water_res:
         for a in r.atoms:

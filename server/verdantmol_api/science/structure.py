@@ -47,6 +47,7 @@ KDE_BANDWIDTH_DEG = 15.0
 
 
 def _load_protein(pdb_path: str, dcd_path: str | None, stride: int) -> md.Trajectory:
+    """Load only the protein atoms (every stride-th frame); ValueError if there are none."""
     top = md.load_topology(pdb_path)
     protein = top.select("protein")
     if protein.size == 0:
