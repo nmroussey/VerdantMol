@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { useStore } from '../../state/session'
 
 /** Simulation pages need a loaded system; otherwise offer the Load page. */
@@ -9,7 +9,7 @@ export function RequireSystem({ active, children }: { active: string; children: 
   const navigate = useNavigate()
   if (session) return <>{children}</>
   return (
-    <AppShell active={active} backPath="/">
+    <PageFrame currentTab={active} returnTo="/">
       <div className="h-full grid place-items-center">
         <div className="flex flex-col items-center gap-3 text-ink-muted text-[13px]">
           No session loaded
@@ -22,6 +22,6 @@ export function RequireSystem({ active, children }: { active: string; children: 
           </button>
         </div>
       </div>
-    </AppShell>
+    </PageFrame>
   )
 }

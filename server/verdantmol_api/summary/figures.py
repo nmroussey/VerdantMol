@@ -412,8 +412,8 @@ def render_phipsi(r: dict, _b) -> Output:
         out.notes.append(f"Skipped (no φ and ψ): {', '.join(map(str, r['missing']))}")
     out.charts.append(
         scatter_chart(
-            "ramachandran_summary",
-            "Ramachandran Summary",
+            "ramachandran_overview",
+            "Ramachandran Overview",
             [(d["label"], d["phi"], d["psi"], PALETTE[i % len(PALETTE)]) for i, d in enumerate(res)],
             "φ (°)",
             "ψ (°)",
@@ -486,12 +486,12 @@ def render_contacts(r: dict, _b) -> Output:
         step = max(1, len(labels) // 25)
         setter(range(0, len(labels), step), labels[::step], fontsize=5)
     ax.tick_params(axis="x", labelrotation=90)
-    out.charts.append(_png(fig, f"contact_map_{r['mode']}", title))
+    out.charts.append(_png(fig, f"contactmap_{r['mode']}", title))
     for t in r["top_contacts"][:10]:
         out.notes.append(f"{t['a']} – {t['b']}: {t['frequency']:.2f}")
     out.tables.append(
         Table(
-            f"contact_map_{r['mode']}",
+            f"contactmap_{r['mode']}",
             [["", *cols_], *[[lab, *row] for lab, row in zip(rows, r["matrix"], strict=True)]],
         )
     )

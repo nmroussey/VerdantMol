@@ -107,7 +107,7 @@ def test_rules_fall_back_to_a_first_look():
 def test_prompt_is_short_and_marks_unavailable_tools():
     system, user = prompt.build("Is it stable?", APO)
     assert len(system) < 4000
-    assert "prolif: Interaction Map (ProLIF)" in system and "[not available: needs a ligand]" in system
+    assert "prolif: Interaction Map · ProLIF" in system and "[not available: needs a ligand]" in system
     assert user.startswith("Loaded system: protein (223 residues), no ligand")
     assert "/" not in user  # no file paths are ever sent
 

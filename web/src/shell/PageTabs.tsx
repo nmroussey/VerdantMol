@@ -6,7 +6,7 @@ const SIMULATION_PAGES = [
 ]
 
 /** A page-local tab, rendered after the module's standard pages.
- *  Opt-in via AppShell's tabsExtra so it only appears on the page
+ *  Opt-in via PageFrame's tabsExtra so it only appears on the page
  *  that passes it. */
 export interface ExtraTab {
   id: string
@@ -17,13 +17,11 @@ export interface ExtraTab {
 
 interface PageTabsProps {
   title?: string
-  active?: string
+  currentTab?: string
   /** Hide the Simulation Analysis page tabs (load pages and the
    *  other modules). */
-  backOnly?: boolean
-  backPath: string
-  /** Overrides the Back button with an in-page action. */
-  onBack?: () => void
+  noTabs?: boolean
+  returnTo: string
   extraTabs?: ExtraTab[]
 }
 
@@ -59,17 +57,17 @@ function Tab({
   )
 }
 
-export function PageTabs({ title, active, backOnly, backPath, onBack, extraTabs }: PageTabsProps) {
+export function PageTabs({ title, currentTab, noTabs, returnTo, extraTabs }: PageTabsProps) {
   const navigate = useNavigate()
   const location = useLocation()
-  const pages = backOnly ? [] : SIMULATION_PAGES
+  const pages = noTabs ? [] : SIMULATION_PAGES
   const hasTabs = pages.length > 0 || (extraTabs?.length ?? 0) > 0
 
   return (
     <div className="flex items-center gap-1.5 px-6 border-b border-line bg-base shrink-0 min-h-[48px]">
       <button
         type="button"
-        onClick={() => (onBack ? onBack() : navigate(backPath))}
+        onClick={() => navigate(returnTo)}
         className="mr-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-line bg-card text-[12px] text-ink-soft cursor-pointer hover:border-line-strong hover:text-ink transition-colors"
       >
         <span aria-hidden="true">←</span> Back
@@ -79,7 +77,7 @@ export function PageTabs({ title, active, backOnly, backPath, onBack, extraTabs 
           <Tab
             key={p.id}
             label={p.label}
-            on={active ? active === p.id : location.pathname === p.path}
+            on={currentTab ? currentTab === p.id : location.pathname === p.path}
             onClick={() => navigate(p.path)}
           />
         )

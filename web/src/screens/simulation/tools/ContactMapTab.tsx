@@ -105,7 +105,7 @@ export function ContactMapTab({ session, stride }: ContactMapTabProps) {
         ['', ...result.col_labels],
         ...result.matrix.map((row, i) => [result.row_labels[i] ?? '', ...row]),
       ],
-      `contact_map_${result.mode}.csv`,
+      `contactmap_${result.mode}.csv`,
     )
   }
 
@@ -114,7 +114,7 @@ export function ContactMapTab({ session, stride }: ContactMapTabProps) {
     if (!url || !result) return
     const a = document.createElement('a')
     a.href = url
-    a.download = `contact_map_${result.mode}.png`
+    a.download = `contactmap_${result.mode}.png`
     a.click()
   }
 

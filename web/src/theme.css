@@ -50,15 +50,14 @@
   html,
   body,
   #root {
+    margin: 0;
     height: 100%;
   }
   body {
-    margin: 0;
-    background: var(--color-base);
+    /* size/line-height/family in one shorthand */
+    font: 14px / 1.4 var(--font-sans);
     color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.4;
+    background: var(--color-base);
     -webkit-font-smoothing: antialiased;
   }
   h1,
@@ -73,7 +72,7 @@
   pre {
     font-family: var(--font-mono);
   }
-  button {
+  button:enabled {
     cursor: pointer;
   }
   button:disabled {

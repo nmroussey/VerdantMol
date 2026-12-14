@@ -219,7 +219,7 @@ _LISTED: list[Analysis] = [
     Analysis("native", "Native Contacts", "Contacts", NativeBody, _native),
     Analysis(
         "prolif",
-        "Interaction Map (ProLIF)",
+        "Interaction Map · ProLIF",
         "Contacts",
         ProlifBody,
         _prolif,

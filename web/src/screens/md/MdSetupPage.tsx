@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { API_ROOT as BASE } from '../../services/api'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { Button } from '../../ui/Button'
 import { useStore } from '../../state/session'
 import { FileBrowser as FsBrowser } from '../../files/FileBrowser'
@@ -259,7 +259,7 @@ export function MdSetupPage() {
   const prodPct = status?.latest?.stage === 'production' ? status.latest['Progress (%)'] : null
 
   return (
-    <AppShell title="MD Setup" backOnly backPath="/">
+    <PageFrame title="MD Setup" noTabs returnTo="/">
       <div className="flex gap-5 h-full min-h-0">
         <div className="w-[400px] shrink-0 flex flex-col gap-3 min-h-0">
           <div className="bg-card border border-line rounded-xl p-4 text-[13px] flex flex-col gap-2">
@@ -688,6 +688,6 @@ export function MdSetupPage() {
           </div>
         </div>
       </div>
-    </AppShell>
+    </PageFrame>
   )
 }

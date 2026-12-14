@@ -280,7 +280,7 @@ export function PhiPsiTool({ session, stride }: { session: Session; stride: numb
             </div>
           )}
           <ScatterChart
-            title="Ramachandran Summary"
+            title="Ramachandran Overview"
             sets={result.residues.map((r, i) => ({
               name: r.label,
               xs: r.phi,
@@ -291,7 +291,7 @@ export function PhiPsiTool({ session, stride }: { session: Session; stride: numb
             yLabel="ψ (°)"
             xRange={[-180, 180]}
             yRange={[-180, 180]}
-            fileBase="ramachandran_summary"
+            fileBase="ramachandran_overview"
           />
           {result.residues.map((r, i) => {
             const color = PALETTE[i % PALETTE.length]
@@ -1383,7 +1383,7 @@ export function ValenceTool({ session }: { session: Session; stride: number }) {
   )
 }
 
-/* ── Interaction Map (ProLIF) ─────────────────────────────────────── */
+/* ── Interaction Map · ProLIF ─────────────────────────────────────── */
 
 interface ProlifResult {
   n_frames: number

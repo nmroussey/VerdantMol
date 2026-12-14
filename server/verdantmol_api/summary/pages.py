@@ -215,12 +215,12 @@ def _macro_sections(req: PageSummaryRequest) -> tuple[list[Section], dict]:
             f"{len(p['rows'])} titratable residues, {changed} change state at pH {p['ph']}"
         )
         header = [
-            "Resid",
+            "No.",
             "Residue",
-            "pKa (frame 0)",
-            "pKa (last)",
-            "State (frame 0)",
-            "State (last)",
+            "pKa, first frame",
+            "pKa, last frame",
+            "Protonation, first frame",
+            "Protonation, last frame",
             "Change",
         ]
         rows = [

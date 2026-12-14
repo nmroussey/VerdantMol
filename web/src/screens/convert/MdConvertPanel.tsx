@@ -2,47 +2,65 @@ import { useState } from 'react'
 import { type ConvertResult, files, mdconvert } from '../../services/api'
 import { Button } from '../../ui/Button'
 
+/** One output format MDTraj can write, tagged with the engine that uses it. */
 interface FormatChoice {
   id: string
   label: string
   ext: string
   blurb: string
+  engine: string
 }
 
-const FAMILIES: { family: string; formats: FormatChoice[] }[] = [
+/** Flat list, most widely used formats first. */
+const OUTPUT_FORMATS: FormatChoice[] = [
   {
-    family: 'CHARMM / NAMD',
-    formats: [
-      { id: 'dcd', label: 'DCD', ext: 'dcd', blurb: 'Binary frames written by NAMD and CHARMM' },
-    ],
+    id: 'xtc',
+    label: 'XTC',
+    ext: 'xtc',
+    engine: 'GROMACS',
+    blurb: 'Small, lossy-precision GROMACS frames',
   },
   {
-    family: 'GROMACS',
-    formats: [
-      { id: 'xtc', label: 'XTC', ext: 'xtc', blurb: 'Small, lossy-precision GROMACS frames' },
-      { id: 'trr', label: 'TRR', ext: 'trr', blurb: 'Full-precision GROMACS frames' },
-      { id: 'gro', label: 'GRO', ext: 'gro', blurb: 'GROMACS text coordinates' },
-    ],
+    id: 'dcd',
+    label: 'DCD',
+    ext: 'dcd',
+    engine: 'CHARMM / NAMD',
+    blurb: 'Binary frames written by NAMD and CHARMM',
   },
   {
-    family: 'AMBER',
-    formats: [
-      { id: 'netcdf', label: 'NetCDF', ext: 'nc', blurb: 'NetCDF frames, as written by AMBER' },
-      { id: 'mdcrd', label: 'MDCRD', ext: 'mdcrd', blurb: 'Plain-text AMBER frames' },
-    ],
+    id: 'netcdf',
+    label: 'NetCDF',
+    ext: 'nc',
+    engine: 'AMBER',
+    blurb: 'NetCDF frames, as written by AMBER',
   },
+  { id: 'pdb', label: 'PDB', ext: 'pdb', engine: 'Other', blurb: 'One MODEL block per frame' },
   {
-    family: 'Other',
-    formats: [
-      { id: 'hdf5', label: 'HDF5', ext: 'h5', blurb: 'One HDF5 file holding topology and frames' },
-      { id: 'pdb', label: 'PDB', ext: 'pdb', blurb: 'One MODEL block per frame' },
-      { id: 'lammpstrj', label: 'LAMMPS', ext: 'lammpstrj', blurb: 'Text dump from LAMMPS' },
-      { id: 'xyz', label: 'XYZ', ext: 'xyz', blurb: 'Element and x, y, z per atom' },
-    ],
+    id: 'trr',
+    label: 'TRR',
+    ext: 'trr',
+    engine: 'GROMACS',
+    blurb: 'Full-precision GROMACS frames',
+  },
+  { id: 'gro', label: 'GRO', ext: 'gro', engine: 'GROMACS', blurb: 'GROMACS text coordinates' },
+  { id: 'mdcrd', label: 'MDCRD', ext: 'mdcrd', engine: 'AMBER', blurb: 'Plain-text AMBER frames' },
+  {
+    id: 'hdf5',
+    label: 'HDF5',
+    ext: 'h5',
+    engine: 'Other',
+    blurb: 'One HDF5 file holding topology and frames',
+  },
+  { id: 'xyz', label: 'XYZ', ext: 'xyz', engine: 'Other', blurb: 'Element and x, y, z per atom' },
+  {
+    id: 'lammpstrj',
+    label: 'LAMMPS',
+    ext: 'lammpstrj',
+    engine: 'Other',
+    blurb: 'Text dump from LAMMPS',
   },
 ]
-
-const ALL_FORMATS = FAMILIES.flatMap((f) => f.formats)
+const DEFAULT_FORMAT = OUTPUT_FORMATS[0]
 const SELECTION_DOCS = 'https://mdtraj.org/1.9.4/atom_selection.html'
 
 const sectionLabel = 'text-[12px] text-ink-muted mb-1 font-medium'
@@ -66,7 +84,7 @@ export function MdConvertPanel({ pdbPath, inputPath }: { pdbPath: string; inputP
   const [step, setStep] = useState<0 | 1 | 2>(0)
   const [search, setSearch] = useState('')
 
-  const chosen = ALL_FORMATS.find((f) => f.id === format) ?? ALL_FORMATS[1]
+  const chosen = OUTPUT_FORMATS.find((f) => f.id === format) ?? DEFAULT_FORMAT
   const source = inputPath || pdbPath
 
   const convert = async () => {
@@ -94,9 +112,9 @@ export function MdConvertPanel({ pdbPath, inputPath }: { pdbPath: string; inputP
   }
 
   const wanted = search.trim().toLowerCase()
-  const listed = FAMILIES.flatMap((fam) =>
-    fam.formats.map((f) => ({ ...f, family: fam.family })),
-  ).filter((f) => `${f.label} ${f.family} ${f.blurb}`.toLowerCase().includes(wanted))
+  const listed = OUTPUT_FORMATS.filter((f) =>
+    `${f.label} ${f.engine} ${f.blurb}`.toLowerCase().includes(wanted),
+  )
   const every = Math.max(1, Number.parseInt(stride, 10) || 1)
   const range = `frame ${start || 1} to ${stop.trim() || 'the last one'}`
   const summary: [string, string][] = [
@@ -223,7 +241,7 @@ export function MdConvertPanel({ pdbPath, inputPath }: { pdbPath: string; inputP
                     {f.label}
                   </span>
                   <span className="flex-1 text-[12px] text-ink-muted">{f.blurb}</span>
-                  <span className="text-[10px] text-ink-dim">{f.family}</span>
+                  <span className="text-[10px] text-ink-dim">{f.engine}</span>
                 </button>
               ))}
               {listed.length === 0 && (

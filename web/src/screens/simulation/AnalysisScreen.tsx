@@ -1,5 +1,5 @@
 import { type ComponentType, useEffect, useState } from 'react'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { type Session, useStore } from '../../state/session'
 import { HowGenerated } from '../../ui/HowGenerated'
 import { AnalysisSettings } from './AnalysisSettings'
@@ -96,7 +96,7 @@ const CATEGORIES: { group: string; blurb?: string; tools: ToolEntry[] }[] = [
       { id: 'contacts', label: 'Contact Map', panel: ContactMapTab },
       {
         id: 'prolif',
-        label: 'Interaction Map (ProLIF)',
+        label: 'Interaction Map · ProLIF',
         needs: 'ligand',
         panel: InteractionMapTool,
       },
@@ -115,7 +115,7 @@ const CATEGORIES: { group: string; blurb?: string; tools: ToolEntry[] }[] = [
   {
     group: 'Macromolecule',
     blurb: 'Sequence, mass, pI, charge, hydrophobicity, secondary structure and disulfides.',
-    tools: [{ id: 'macro', label: 'Macromolecule information', panel: MacroPage, ownHelp: true }],
+    tools: [{ id: 'macro', label: 'Macromolecule overview', panel: MacroPage, ownHelp: true }],
   },
   {
     group: 'Ligand',
@@ -211,7 +211,7 @@ export function AnalysisScreen({ initialTool = 'rmsd' }: { initialTool?: string 
   const shownTools = shown?.tools ?? []
 
   return (
-    <AppShell active="analysis" backPath="/simulation/load">
+    <PageFrame currentTab="analysis" returnTo="/simulation/load">
       <div className="flex gap-6 items-start">
         {/* Left column: assistant, master summary, settings */}
         <nav
@@ -396,6 +396,6 @@ export function AnalysisScreen({ initialTool = 'rmsd' }: { initialTool?: string 
           </section>
         </div>
       </div>
-    </AppShell>
+    </PageFrame>
   )
 }

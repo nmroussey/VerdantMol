@@ -110,7 +110,7 @@ _LISTED: tuple[GuideEntry, ...] = (
     ),
     GuideEntry(
         "prolif",
-        "Interaction Map (ProLIF)",
+        "Interaction Map · ProLIF",
         "analysis",
         "Ligand-protein interactions per frame: H-bonds, salt bridges, pi-stacking, hydrophobic.",
         ("ligand",),
@@ -154,7 +154,7 @@ _LISTED: tuple[GuideEntry, ...] = (
     ),
     GuideEntry(
         "macro",
-        "Macromolecule information",
+        "Macromolecule overview",
         "analysis",
         "Sequence, mass, pI, charge, hydrophobicity and disulfides of the protein; "
         "downloadable as a PDF summary.",

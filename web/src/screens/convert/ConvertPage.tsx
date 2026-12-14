@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { FileBrowser as FsBrowser } from '../../files/FileBrowser'
 import { CatDcdPanel } from './CatDcdPanel'
 import { MdConvertPanel } from './MdConvertPanel'
@@ -26,10 +26,10 @@ export function ConvertPage() {
   }
 
   return (
-    <AppShell
+    <PageFrame
       title="File Converter"
-      backOnly
-      backPath="/"
+      noTabs
+      returnTo="/"
       tabsExtra={[
         {
           id: 'mdconvert',
@@ -89,6 +89,6 @@ export function ConvertPage() {
           </div>
         </div>
       </div>
-    </AppShell>
+    </PageFrame>
   )
 }

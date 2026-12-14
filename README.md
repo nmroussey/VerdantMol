@@ -420,7 +420,7 @@ this a free ligand would jump across the box between frames. The "?" scripts do 
   8 Å, |i − j| ≥ 3) still formed at each frame, with a hard cutoff. This is a simple Cα variant, not the
   smooth all-heavy-atom Q of [Best, Hummer & Eaton 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3816414/), so its values are not directly comparable. Q near 1 = the native fold is kept. Trypsin: 690 contacts,
   Q mean 0.90. *Uses:* `mdtraj.compute_distances`; NumPy `triu_indices`.
-- **Interaction Map (ProLIF)** · `prolif.py`: ProLIF's interaction fingerprint between ligand and protein
+- **Interaction Map · ProLIF** · `prolif.py`: ProLIF's interaction fingerprint between ligand and protein
   for every frame (H-bond donor or acceptor, ionic, cation–π, π-stacking, hydrophobic, van der Waals…).
   Interactions present in at least the **minimum share of frames** of frames are drawn as an interactive
   ligand network (HTML), a per-frame barcode (PNG) or both, plus a CSV table. VerdantMol pins

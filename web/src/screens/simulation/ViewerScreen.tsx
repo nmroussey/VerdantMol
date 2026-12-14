@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { useStore } from '../../state/session'
 import { NotYetRebuilt } from './NotYetRebuilt'
 import { Viewer3D } from './Viewer3D'
@@ -12,7 +12,7 @@ export function ViewerScreen() {
   const { session, trajInfo } = useStore()
   const info = trajInfo?.summary
   return (
-    <AppShell active="viewer" backPath="/simulation/load">
+    <PageFrame currentTab="viewer" returnTo="/simulation/load">
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]">
         <span className="font-mono text-ink" title={session?.pdbPath}>
           {name(session?.pdbPath)}
@@ -45,6 +45,6 @@ export function ViewerScreen() {
           <NotYetRebuilt what="3D viewer" wave={4} />
         )}
       </div>
-    </AppShell>
+    </PageFrame>
   )
 }

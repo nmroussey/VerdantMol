@@ -479,12 +479,12 @@ export function MacroPage() {
                     <thead className="text-ink-muted text-left">
                       <tr>
                         {[
-                          'Resid',
+                          'No.',
                           'Residue',
-                          'pKa (frame 0)',
-                          'pKa (last)',
-                          'State (frame 0)',
-                          'State (last)',
+                          'pKa, first frame',
+                          'pKa, last frame',
+                          'Protonation, first frame',
+                          'Protonation, last frame',
                           'Changes?',
                         ].map((h) => (
                           <th key={h} className="font-medium py-1">

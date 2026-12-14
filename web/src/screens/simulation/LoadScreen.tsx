@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FileBrowser } from '../../files/FileBrowser'
 import { files, system } from '../../services/api'
-import { AppShell } from '../../shell/AppShell'
+import { PageFrame } from '../../shell/PageFrame'
 import { useStore } from '../../state/session'
 import { Button } from '../../ui/Button'
 
@@ -158,7 +158,7 @@ export function LoadScreen() {
   }
 
   return (
-    <AppShell title="Open a run" backOnly backPath="/">
+    <PageFrame title="Open a run" noTabs returnTo="/">
       <div className="mx-auto w-full max-w-[860px] flex flex-col gap-4">
         <div className="flex flex-wrap gap-4">
           <FileTarget
@@ -280,6 +280,6 @@ export function LoadScreen() {
           </div>
         </div>
       )}
-    </AppShell>
+    </PageFrame>
   )
 }
