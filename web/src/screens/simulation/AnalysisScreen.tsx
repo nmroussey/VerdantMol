@@ -10,7 +10,6 @@ import { fits, NEEDS_MESSAGE, type Needs } from './summary/availability'
 import { MasterSummary } from './summary/MasterSummary'
 import { ContactMapTab } from './tools/ContactMapTab'
 import { IonRdfTab } from './tools/IonRdfTab'
-import { useAutoResolveLigand } from './tools/LigandResnamePicker'
 import { RamachandranTab } from './tools/RamachandranTab'
 import { ComTool, RgTool, RmsdTool, RmsfTool, SasaTool } from './tools/StabilityTools'
 import {
@@ -174,7 +173,6 @@ export function AnalysisScreen({ initialTool = 'rmsd' }: { initialTool?: string 
   // Panels stay mounted once opened, so a running job keeps going and
   // its result is there when the user comes back to the tool.
   const [opened, setOpened] = useState<Set<string>>(() => new Set([initialTool]))
-  useAutoResolveLigand()
   const toolRequest = useStore((s) => s.toolRequest)
   const clearToolRequest = useStore((s) => s.clearToolRequest)
 

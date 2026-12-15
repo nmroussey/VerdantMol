@@ -29,6 +29,11 @@ fi
 # PyMOL (Viewer selections and alignment) installs from PyPI as the "pymol" extra.
 # Versions always come from uv.lock: --locked stops if the lock is out of date.
 PKA_EXTRA="--extra pymol"
+if [ "$(uname -s)-$(uname -m)" = "Linux-aarch64" ]; then
+  # The pinned PyMOL wheel has no Linux ARM64 build: the Viewer then uses its built-in selections.
+  PKA_EXTRA=""
+  echo "! PyMOL is not available on Linux ARM64: Viewer selections use the built-in language." >&2
+fi
 if [ -f "$ROOT/server/.vendor/pkasolver/pyproject.toml" ]; then
   PKA_EXTRA="$PKA_EXTRA --extra pka --locked"
 else

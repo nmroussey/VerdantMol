@@ -86,7 +86,7 @@ def test_prolif_version_is_pinned_everywhere():
     assert f"/en/v{PROLIF_VERSION}/" in PROLIF_DOCS
     web = (root / "web" / "src" / "screens" / "simulation" / "tools" / "prolif.ts").read_text()
     assert f"'{PROLIF_VERSION}'" in web and PROLIF_DOCS in web
-    assert f"ProLIF {PROLIF_VERSION}" in (root / "README.md").read_text()
-    assert PROLIF_DOCS in (root / "README.md").read_text()
+    assert f"ProLIF {PROLIF_VERSION}" in (root / "server" / "README.md").read_text()
+    assert PROLIF_DOCS in (root / "server" / "README.md").read_text()
     script = (SCRIPTS / "prolif.py").read_text()
     assert f'PROLIF_VERSION = "{PROLIF_VERSION}"' in script and PROLIF_DOCS in script

@@ -2,11 +2,18 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PageFrame } from '../../shell/PageFrame'
 import { useStore } from '../../state/session'
+import { useAutoResolveLigand } from './tools/LigandResnamePicker'
 
-/** Simulation pages need a loaded system; otherwise offer the Load page. */
+/**
+ * Simulation pages need a loaded system; otherwise offer the Load page.
+ * Every page under it (the Viewer included, which is the first one opened)
+ * also gets the ligand residue name resolved from the topology, so the
+ * ligand is drawn and analysed without visiting Analysis first.
+ */
 export function RequireSystem({ active, children }: { active: string; children: ReactNode }) {
   const session = useStore((s) => s.session)
   const navigate = useNavigate()
+  useAutoResolveLigand()
   if (session) return <>{children}</>
   return (
     <PageFrame currentTab={active} returnTo="/">

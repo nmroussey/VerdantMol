@@ -178,7 +178,7 @@ def test_installed_engine_matches_conda_lock():
 
 
 def readme_rows() -> list[tuple[str, str, str]]:
-    text = (ROOT / "README.md").read_text()
+    text = (ROOT / "server" / "README.md").read_text()
     table = text.split("<!-- pinned-versions -->")[1].split("<!-- /pinned-versions -->")[0]
     rows = []
     for line in table.splitlines():

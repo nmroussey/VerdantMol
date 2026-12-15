@@ -10,6 +10,10 @@ Example:
         --trajectory I9R6-NATHAN_bennop-RND5870_4.filtered.dcd --cutoff 8
 """
 
+# Q here is our own definition: Cα/P pairs ≥3 residues apart, native if under the cutoff in the reference.
+# MDAnalysis's Contacts defines it differently. On trypsin at 8 Å: this script 0.903 (mean Q), its default
+# hard_cut 0.508, radius_cut on the same group 0.946 (it also counts self, neighbour and repeated pairs).
+
 # Packages and functions: mdtraj: load, compute_distances, Topology.select · numpy: triu_indices
 
 import argparse

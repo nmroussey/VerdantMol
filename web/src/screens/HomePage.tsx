@@ -54,6 +54,9 @@ export function HomePage() {
           <p className="mt-5 max-w-[420px] text-[17px] leading-[1.5] text-ink-muted">
             Set up OpenMM runs, analyze simulations, and convert files all on our own machine.
           </p>
+          <p className="mt-3 max-w-[420px] text-[15px] leading-[1.5] text-ink-muted">
+            VerdantMol is an open source simulation analysis and scientific education tool.
+          </p>
         </div>
         <div className="relative flex gap-5 font-mono text-[12px] text-ink-muted">
           <span className="flex items-center gap-1.5">
