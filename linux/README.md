@@ -100,7 +100,7 @@ Ports, the outputs folder and the other options are the same as on macOS; see
 | `node: error while loading shared libraries: libatomic.so.1` | Install `libatomic1` (step 1). |
 | `uv: command not found`, `nvm: command not found` or `conda: command not found` | Open a new terminal after steps 2 to 4, or run `source ~/.bashrc`. |
 | `Killed` while creating the MD engine environment | Not enough memory. Close other programs and run `./start.sh` again; it starts over. |
-| `VerdantMol cannot start: port 5273 … is used by another program` | Use another port: `WEB_PORT=6000 ./start.sh`, then open http://localhost:6000. |
+| `VerdantMol cannot start: port 5273 … is used by another program` | Use another port: `WEB_PORT=5300 ./start.sh`, then open http://localhost:5300. |
 | Ligand pKa says pkasolver is missing | `git` was not installed or offline on the first run. Install it, delete `server/.vendor` and run `./start.sh` again. |
 
 More in [Troubleshooting](../server/README.md#7-troubleshooting) in the full guide.

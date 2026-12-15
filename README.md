@@ -45,13 +45,13 @@ conda environment). Later runs start in seconds. Without conda, everything excep
 | MD engine | `md-engine/` | 8193 | OpenMM, openmmforcefields and AmberTools for MD Setup |
 
 All three listen on `127.0.0.1` only, so nothing is reachable from other machines. Change the ports with
-`WEB_PORT`, `API_PORT` and `ENGINE_PORT`, for example `WEB_PORT=6000 ./start.sh`.
+`WEB_PORT`, `API_PORT` and `ENGINE_PORT`, for example `WEB_PORT=5300 ./start.sh`.
 
 ## What's inside
 
 | Module | What it does |
 | --- | --- |
-| **Simulation Analysis** | RMSD, RMSF, clustering, contacts, interactions (ProLIF), pKa, a 3D viewer and a PDF summary |
+| **Simulation Analysis** | Motion, Shape, Torsions, Contacts and Chemistry analyses, System molecule information, a 3D viewer, a PDF summary and the "How can I help?" assistant |
 | **MD Setup** | Builds, tests and runs OpenMM simulations of proteins and ligands |
 | **File Converter** | Converts, joins and slices trajectories (MDConvert, CatDCD) |
 
@@ -84,7 +84,9 @@ The **[full guide](server/README.md)** has:
 - each tool: what it measures, how to read it, and its pitfalls;
 - troubleshooting, known limitations, notes for developers and a glossary.
 
-VerdantMol is a beta, tested on macOS (Apple silicon) and Ubuntu 24.04 (ARM64). Please report anything that goes wrong.
+VerdantMol is a beta, tested on macOS (Apple silicon) and Ubuntu 24.04 (ARM64). The Ubuntu tests and the Linux
+install commands were worked out entirely by Claude, using Docker only as a clean test machine. Please report
+anything that goes wrong.
 
 ## Licence
 

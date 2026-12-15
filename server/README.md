@@ -32,8 +32,8 @@ its numbers were made, so you can read, run and change the method yourself.
 
 ## 1. Quick start
 
-You need macOS (tested) or Linux (see [linux/README.md](../linux/README.md) for the extra system packages) with [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) (current
-LTS) and, for MD Setup only, [conda](https://docs.conda.io/) (Miniforge works well).
+You need macOS (tested) or Linux (see [linux/README.md](../linux/README.md) for the extra system packages) with [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 22.12
+or newer and, for MD Setup only, [conda](https://docs.conda.io/) (Miniforge works well).
 
 ```bash
 git clone <this repository> verdant_mol
@@ -102,7 +102,7 @@ Later runs start in a few seconds.
 | `ENGINE_PYTHON` | `md-engine/.conda-env/bin/python` | Use the Python of an OpenMM environment you already have |
 | `VERDANTMOL_OUTPUTS` | `~/VerdantMol_outputs` | Where converted files, cluster frames and MD runs are written |
 
-Example: `WEB_PORT=6000 API_PORT=6100 ./start.sh`.
+Example: `WEB_PORT=5300 API_PORT=8200 ./start.sh`. Avoid port 6000: browsers refuse to open it.
 
 ### 2.5 Running the parts by hand
 
@@ -700,8 +700,9 @@ Bundled data and third-party files:
   two papers: Plattner & Noé, *Nat. Commun.* 6, 7653 (2015),
   [doi:10.1038/ncomms8653](https://doi.org/10.1038/ncomms8653); and Buch, Giorgino & De Fabritiis,
   *PNAS* 108, 10184–10189 (2011), [doi:10.1073/pnas.1103547108](https://doi.org/10.1073/pnas.1103547108).
-- `server/verdantmol_api/bin/catdcd-4.0b/`: CatDCD binaries from VMD (Theoretical and Computational
-  Biophysics Group, UIUC).
+- `server/verdantmol_api/bin/catdcd-4.0b/`: CatDCD 4.0b binaries for macOS and Linux x86-64 from VMD
+  (Theoretical and Computational Biophysics Group, UIUC), under the University of Illinois Open Source
+  License (see the `LICENSE` file in that folder).
 - `web/public/logo.svg`: the VerdantMol logo.
 
 It stands on open-source scientific software. Please cite the packages you use in published work, and see
