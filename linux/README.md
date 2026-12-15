@@ -114,7 +114,7 @@ test simulation.
 
 | Computer | Result |
 | --- | --- |
-| ARM64 (aarch64) | All of the above works. PyMOL is not available, as expected. |
+| ARM64 (aarch64) | All of the above works except PyMOL: the pinned PyMOL package (`pymol-open-source-whl` 3.2.0.3) has no build for ARM64 Linux, so `start.sh` skips it. Only the Viewer's PyMOL selections and alignment are missing; the 3D viewer itself works. |
 | x86-64 (emulated on the Mac) | Steps 1 to 5 work, and `start.sh` installs the API and web packages from the locks. The MD engine's conda environment ran out of memory while solving, and the API was too slow to start under emulation, so the running app could not be checked. PyMOL and the bundled CatDCD binary were checked separately and run. |
 
 Not tested: the running app on x86-64 (see above), a real Linux desktop or laptop (with a browser, a GPU and a desktop session), other

@@ -3,7 +3,7 @@
 # VerdantMol
 
 **Molecules, made workable.** VerdantMol is a local workbench for molecular dynamics (MD). It lets you
-set up OpenMM simulations, analyse trajectories and convert trajectory files, all on your own machine.
+set up OpenMM simulations, analyze trajectories and convert trajectory files, all on your own machine.
 Nothing is uploaded anywhere.
 
 It is built to be **useful** (real analyses you can export and build on) and **educational**. Every
